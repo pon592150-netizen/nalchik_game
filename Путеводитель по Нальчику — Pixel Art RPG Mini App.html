@@ -1,0 +1,2574 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Нальчик: Пиксельный Путеводитель RPG</title>
+  <!-- Telegram WebApp SDK -->
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <!-- Tailwind CSS для адаптивного UI -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Пиксельные кириллические шрифты -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&family=Pixelify+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+      --pixel-gold: #f6c445;
+      --pixel-gold-dark: #b87c14;
+      --pixel-wood: #4a2e1b;
+      --pixel-wood-light: #7c4d2b;
+      --pixel-paper: #f4ebd9;
+      --pixel-paper-dark: #dcc8a4;
+      --pixel-ink: #241911;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background-color: #141b17;
+      font-family: 'Pixelify Sans', sans-serif;
+      color: #f8f5ec;
+    }
+
+    canvas {
+      display: block;
+      image-rendering: -moz-crisp-edges;
+      image-rendering: -webkit-crisp-edges;
+      image-rendering: pixelated;
+      image-rendering: crisp-edges;
+    }
+
+    .font-pixel-title {
+      font-family: 'Press Start 2P', monospace;
+      letter-spacing: 0.5px;
+    }
+
+    .font-pixel-body {
+      font-family: 'Pixelify Sans', sans-serif;
+    }
+
+    /* Пиксельные рамки в стиле 32-битных RPG */
+    .rpg-panel {
+      background: #231914;
+      border: 3px solid #d4a359;
+      box-shadow:
+        inset 0 0 0 2px #4e3524,
+        0 6px 0 rgba(0, 0, 0, 0.55),
+        0 10px 20px rgba(0, 0, 0, 0.6);
+      border-radius: 6px;
+    }
+
+    .rpg-paper {
+      background: #f4ebd9;
+      color: #241911;
+      border: 4px solid #5c3a21;
+      box-shadow:
+        inset 0 0 0 2px #d8c39e,
+        0 10px 28px rgba(0, 0, 0, 0.75);
+      border-radius: 4px;
+    }
+
+    .rpg-btn {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      background: linear-gradient(180deg, #5d8c3e 0%, #3e6625 100%);
+      color: #fffbe8;
+      border: 2px solid #1e3311;
+      box-shadow:
+        inset 0 2px 0 #89bd62,
+        inset 0 -3px 0 #294717,
+        0 4px 0 #16240c;
+      border-radius: 4px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.08s ease, filter 0.12s ease;
+    }
+
+    .rpg-btn:hover {
+      filter: brightness(1.08);
+    }
+
+    .rpg-btn:active {
+      transform: translateY(3px);
+      box-shadow:
+        inset 0 1px 0 #89bd62,
+        0 1px 0 #16240c;
+    }
+
+    .rpg-btn-gold {
+      background: linear-gradient(180deg, #f3be3b 0%, #c98616 100%);
+      color: #261603;
+      border: 2px solid #4d2e04;
+      box-shadow:
+        inset 0 2px 0 #ffe58f,
+        inset 0 -3px 0 #945d08,
+        0 4px 0 #331e02;
+    }
+
+    .rpg-btn-wood {
+      background: linear-gradient(180deg, #7d4e2d 0%, #523018 100%);
+      color: #faeed7;
+      border: 2px solid #291609;
+      box-shadow:
+        inset 0 2px 0 #a66d44,
+        inset 0 -3px 0 #381f0e,
+        0 4px 0 #1c0e05;
+    }
+
+    .rpg-btn-blue {
+      background: linear-gradient(180deg, #3b7ec9 0%, #24538a 100%);
+      color: #f0f7ff;
+      border: 2px solid #122a47;
+      box-shadow:
+        inset 0 2px 0 #6da8eb,
+        inset 0 -3px 0 #183a63,
+        0 4px 0 #0c1d33;
+    }
+
+    /* Стилизация различных бумажных артефактов */
+    .artifact-newspaper {
+      background: #e9e2d0;
+      background-image: radial-gradient(#c7bca5 1px, transparent 0);
+      background-size: 12px 12px;
+      border: 4px solid #38332c;
+      color: #1f1c18;
+    }
+
+    .artifact-postcard {
+      background: #fbf4e4;
+      border: 6px double #8c3b2b;
+      color: #2b1d16;
+    }
+
+    .artifact-parchment {
+      background: #edd7b0;
+      border: 4px solid #6b3419;
+      box-shadow: inset 0 0 24px rgba(133, 73, 27, 0.35), 0 12px 30px rgba(0,0,0,0.8);
+      color: #2b1508;
+    }
+
+    .artifact-ticket {
+      background: #fce8b2;
+      border: 3px dashed #b8332a;
+      outline: 4px solid #fce8b2;
+      color: #2d1810;
+    }
+
+    .artifact-route {
+      background: #e5efe0;
+      border: 4px solid #2d5436;
+      color: #162b1b;
+    }
+
+    .artifact-program {
+      background: #2b1322;
+      border: 4px solid #e0b354;
+      color: #faeed7;
+    }
+
+    /* Кастомный скроллбар для дневника и артефактов */
+    .pixel-scroll::-webkit-scrollbar {
+      width: 6px;
+    }
+    .pixel-scroll::-webkit-scrollbar-track {
+      background: rgba(0, 0, 0, 0.15);
+    }
+    .pixel-scroll::-webkit-scrollbar-thumb {
+      background: #8c6239;
+      border-radius: 3px;
+    }
+
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-4px); }
+    }
+    .animate-float {
+      animation: floatSlow 2.4s ease-in-out infinite;
+    }
+
+    @keyframes toastSlide {
+      0% { transform: translate(-50%, -120%); opacity: 0; }
+      12% { transform: translate(-50%, 0); opacity: 1; }
+      88% { transform: translate(-50%, 0); opacity: 1; }
+      100% { transform: translate(-50%, -120%); opacity: 0; }
+    }
+    .toast-anim {
+      animation: toastSlide 4s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    /* Позволяем выделять текст только в textarea */
+    textarea {
+      user-select: text;
+      -webkit-user-select: text;
+    }
+  </style>
+</head>
+<body class="relative w-full h-full overflow-hidden select-none">
+
+  <!-- ОСНОВНОЙ ХОЛСТ ИГРЫ (КАРТА ИЛИ ДЕТАЛЬНАЯ СЦЕНА ЛОКАЦИИ) -->
+  <canvas id="gameCanvas" class="w-full h-full cursor-grab active:cursor-grabbing"></canvas>
+
+  <!-- ВЕРХНЯЯ ПАНЕЛЬ СТАТУСА ИГРОКА -->
+  <header id="topHud" class="fixed top-0 left-0 right-0 z-20 pointer-events-none px-3 pt-2 sm:px-5 sm:pt-3" style="padding-top: calc(var(--safe-top) + 8px);">
+    <div class="max-w-5xl mx-auto flex items-center justify-between gap-2">
+      <!-- Ранг и прогресс -->
+      <div class="rpg-panel pointer-events-auto px-3 py-1.5 sm:px-4 sm:py-2 flex items-center gap-2.5">
+        <div class="w-8 h-8 sm:w-9 sm:h-9 rounded bg-amber-900/80 border-2 border-amber-400 flex items-center justify-center shrink-0 shadow-inner">
+          <svg class="w-5 h-5 text-amber-300" viewBox="0 0 16 16" fill="currentColor">
+            <path d="M8 1l2 4.5 5 .5-3.8 3.3 1.2 4.9L8 11.6l-4.4 2.6 1.2-4.9L1 6l5-.5L8 1z"/>
+          </svg>
+        </div>
+        <div class="leading-tight">
+          <div class="text-[10px] sm:text-xs text-amber-300/90 uppercase tracking-wider font-bold">Статус путника</div>
+          <div id="playerRankText" class="text-xs sm:text-sm font-bold text-amber-50">Новичок в городе</div>
+        </div>
+        <div class="h-6 w-[2px] bg-amber-700/60 mx-1"></div>
+        <div class="text-center">
+          <div class="text-[10px] text-emerald-300 font-bold">МЕСТА</div>
+          <div id="visitedCountText" class="text-xs sm:text-sm font-bold text-white">0 / 6</div>
+        </div>
+      </div>
+
+      <!-- Кнопки управления сверху справа -->
+      <div class="flex items-center gap-2 pointer-events-auto">
+        <!-- Кнопка возврата на карту (видна только в локации) -->
+        <button id="btnBackToMapTop" onclick="Game.returnToMap()" class="hidden rpg-btn-wood px-3 py-2 text-xs sm:text-sm font-bold flex items-center gap-1.5">
+          <span>← Карта</span>
+        </button>
+
+        <!-- Кнопка центрирования карты (видна на карте) -->
+        <button id="btnCenterMap" onclick="Game.centerCamera()" title="Центрировать карту" class="rpg-btn-wood p-2 sm:px-3 sm:py-2 text-xs sm:text-sm">
+          <svg class="w-4 h-4 sm:w-5 sm:h-5 text-amber-200" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+            <circle cx="12" cy="12" r="3"/><path d="M12 2v4m0 12v4M2 12h4m12 0h4"/>
+          </svg>
+        </button>
+
+        <!-- Кнопка звука -->
+        <button id="btnToggleSound" onclick="AudioFX.toggle()" title="Звук" class="rpg-btn-wood p-2 sm:px-3 sm:py-2 text-xs sm:text-sm">
+          <span id="soundIconOn">
+            <svg class="w-4 h-4 sm:w-5 sm:h-5 text-emerald-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+              <path d="M11 5L6 9H2v6h4l5 4V5z"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>
+            </svg>
+          </span>
+          <span id="soundIconOff" class="hidden">
+            <svg class="w-4 h-4 sm:w-5 sm:h-5 text-rose-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+              <path d="M11 5L6 9H2v6h4l5 4V5z"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/>
+            </svg>
+          </span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- БОКОВАЯ ПАНЕЛЬ СПРАВА: ДНЕВНИК ТУРИСТА И ДОСТИЖЕНИЯ -->
+  <aside id="sideActions" class="fixed right-3 top-1/2 -translate-y-1/2 z-20 flex flex-col gap-3 pointer-events-auto">
+    <!-- Дневник туриста -->
+    <button onclick="UI.openJournal()" class="rpg-btn-gold px-2.5 py-3 sm:px-3.5 sm:py-3.5 flex flex-col items-center gap-1 shadow-xl relative group">
+      <span id="journalBadge" class="hidden absolute -top-2 -left-2 bg-rose-600 text-white text-[10px] font-bold px-1.5 py-0.5 rounded-full border border-white animate-bounce">!</span>
+      <svg class="w-6 h-6 sm:w-7 sm:h-7 text-amber-950" viewBox="0 0 24 24" fill="currentColor">
+        <path d="M6 2h11a3 3 0 0 1 3 3v14a3 3 0 0 1-3 3H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2zm1 3v14h10a1 1 0 0 0 1-1V5a1 1 0 0 0-1-1H7zm2 3h6v2H9V8zm0 4h6v2H9v-2z"/>
+      </svg>
+      <span class="text-[10px] sm:text-xs font-extrabold leading-none tracking-tight text-center">Дневник<br>туриста</span>
+    </button>
+
+    <!-- Достижения -->
+    <button onclick="UI.openAchievements()" class="rpg-btn-wood px-2.5 py-3 sm:px-3.5 sm:py-3.5 flex flex-col items-center gap-1 shadow-xl relative">
+      <span id="achCountBadge" class="absolute -top-2 -left-2 bg-emerald-600 text-white text-[10px] font-bold px-1.5 py-0.5 rounded border border-amber-300">0/6</span>
+      <svg class="w-6 h-6 sm:w-7 sm:h-7 text-amber-300" viewBox="0 0 24 24" fill="currentColor">
+        <path d="M5 3h14v4a5 5 0 0 1-3.5 4.77A6.01 6.01 0 0 1 13 15.9V19h4v2H7v-2h4v-3.1a6.01 6.01 0 0 1-2.5-4.13A5 5 0 0 1 5 7V3zm2 2v2a3 3 0 0 0 2.12 2.87A6.04 6.04 0 0 1 9 8V5H7zm10 0h-2v3c0 .65-.1 1.28-.28 1.87A3 3 0 0 0 17 7V5z"/>
+      </svg>
+      <span class="text-[10px] sm:text-xs font-bold leading-none tracking-tight text-amber-100 text-center">Награды</span>
+    </button>
+  </aside>
+
+  <!-- ПОДСКАЗКА ВНИЗУ НА КАРТЕ -->
+  <div id="mapBottomHint" class="fixed bottom-3 left-0 right-0 z-10 pointer-events-none flex justify-center px-4" style="padding-bottom: var(--safe-bottom);">
+    <div class="rpg-panel px-3.5 py-1.5 text-center text-xs sm:text-sm text-amber-100/95 shadow-lg">
+      Нажми на достопримечательность Нальчика, чтобы исследовать её ✨
+    </div>
+  </div>
+
+  <!-- КНОПКА ВЗАИМОДЕЙСТВИЯ В ЛОКАЦИИ (КОГДА ДИАЛОГ ЕЩЕ НЕ ОТКРЫТ) -->
+  <div id="sceneActionBar" class="hidden fixed bottom-5 left-0 right-0 z-20 flex flex-col items-center gap-2 px-4" style="padding-bottom: var(--safe-bottom);">
+    <button id="btnTalkNpc" onclick="Game.startDialogue()" class="rpg-btn-gold px-5 py-3 text-sm sm:text-base font-extrabold shadow-2xl animate-float flex items-center gap-2">
+      <span>💬 Поговорить с местным жителем</span>
+    </button>
+    <button onclick="UI.openArtifactForCurrent()" class="rpg-btn-wood px-4 py-2 text-xs sm:text-sm font-bold">
+      📜 Открыть путеводитель локации
+    </button>
+  </div>
+
+  <!-- ДИАЛОГОВОЕ ОКНО В СТИЛЕ ВИЗУАЛЬНОЙ НОВЕЛЛЫ -->
+  <div id="dialogueModal" class="hidden fixed bottom-0 left-0 right-0 z-30 p-2.5 sm:p-5 flex justify-center" style="padding-bottom: calc(var(--safe-bottom) + 10px);">
+    <div class="rpg-panel w-full max-w-3xl p-3 sm:p-4 relative">
+      <div class="flex flex-col sm:flex-row gap-3 sm:gap-4 items-start">
+        <!-- Пиксельный портрет NPC (Canvas) -->
+        <div class="flex sm:flex-col items-center gap-2.5 shrink-0">
+          <div class="w-20 h-20 sm:w-28 sm:h-28 rounded border-2 border-amber-400 bg-slate-900 overflow-hidden shadow-inner relative">
+            <canvas id="npcPortraitCanvas" width="64" height="64" class="w-full h-full"></canvas>
+          </div>
+          <div class="sm:text-center">
+            <div id="npcNameTag" class="bg-amber-600 text-amber-950 font-extrabold text-xs sm:text-sm px-2.5 py-0.5 rounded border border-amber-300 inline-block">
+              Имя NPC
+            </div>
+            <div id="npcRoleTag" class="text-[11px] text-amber-200/80 mt-0.5">Местный житель</div>
+          </div>
+        </div>
+
+        <!-- Текст диалога и кнопки -->
+        <div class="flex-1 flex flex-col justify-between min-h-[115px] sm:min-h-[140px] w-full">
+          <div id="dialogueText" class="text-sm sm:text-lg leading-relaxed text-amber-50 font-medium pr-2">
+            ...
+          </div>
+
+          <!-- Панель продолжения или финального выбора -->
+          <div class="mt-3 pt-2 border-t border-amber-800/60 flex flex-wrap items-center justify-between gap-2">
+            <div id="dialogueStepIndicator" class="text-xs text-amber-400/80">1 / 3</div>
+
+            <!-- Кнопка Далее -->
+            <button id="btnDialogueNext" onclick="Game.nextDialogueStep()" class="rpg-btn px-4 py-2 text-xs sm:text-sm">
+              Далее ▶
+            </button>
+
+            <!-- Кнопки выбора после диалога -->
+            <div id="dialogueChoices" class="hidden flex flex-wrap items-center gap-2 w-full sm:w-auto justify-end">
+              <button onclick="Game.chooseNextTime()" class="rpg-btn-wood px-3.5 py-2 text-xs sm:text-sm">
+                В следующий раз
+              </button>
+              <button onclick="Game.chooseGoThere()" class="rpg-btn-gold px-4 py-2 text-xs sm:text-sm font-extrabold">
+                🗺️ Отправиться туда!
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- МОДАЛЬНОЕ ОКНО: СТИЛИЗОВАННАЯ ГАЗЕТА / ОТКРЫТКА / БИЛЕТ ПУТЕВОДИТЕЛЯ -->
+  <div id="artifactModal" class="hidden fixed inset-0 z-40 bg-black/75 backdrop-blur-xs flex items-center justify-center p-3 sm:p-5">
+    <div id="artifactCard" class="artifact-postcard w-full max-w-lg max-h-[90vh] flex flex-col rounded-md overflow-hidden shadow-2xl">
+      <!-- Шапка артефакта -->
+      <div id="artifactHeader" class="px-4 py-3 border-b-2 border-current/20 flex items-center justify-between">
+        <div>
+          <div id="artifactSubtitle" class="text-[11px] uppercase tracking-widest font-bold opacity-75">Курортный путеводитель</div>
+          <h2 id="artifactTitle" class="text-lg sm:text-xl font-extrabold leading-tight">Название места</h2>
+        </div>
+        <div id="artifactStamp" class="px-2 py-1 border-2 border-current rounded text-[10px] font-bold uppercase rotate-[-4deg]">
+          НАЛЬЧИК • КБР
+        </div>
+      </div>
+
+      <!-- Содержимое путеводителя -->
+      <div class="p-4 overflow-y-auto pixel-scroll space-y-3 text-sm sm:text-base">
+        <p id="artifactDesc" class="leading-relaxed font-medium"></p>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1">
+          <div class="p-2.5 rounded bg-black/5 border border-current/15">
+            <div class="text-xs font-bold uppercase opacity-70">📍 Маршрут и ориентир</div>
+            <div id="artifactRoute" class="text-xs sm:text-sm font-semibold mt-0.5"></div>
+          </div>
+          <div class="p-2.5 rounded bg-black/5 border border-current/15">
+            <div class="text-xs font-bold uppercase opacity-70">🕒 Режим работы</div>
+            <div id="artifactHours" class="text-xs sm:text-sm font-semibold mt-0.5"></div>
+          </div>
+        </div>
+
+        <div class="p-2.5 rounded bg-black/5 border border-current/15">
+          <div class="text-xs font-bold uppercase opacity-70">💰 Цены и билеты</div>
+          <div id="artifactPrice" class="text-xs sm:text-sm font-semibold mt-0.5"></div>
+        </div>
+
+        <div class="p-2.5 rounded bg-amber-500/15 border border-amber-700/30">
+          <div class="text-xs font-bold uppercase text-amber-900 dark:text-amber-300">💡 Секрет местного жителя</div>
+          <div id="artifactSecret" class="text-xs sm:text-sm italic mt-0.5"></div>
+        </div>
+
+        <!-- Ссылка на Яндекс Карты -->
+        <div class="pt-1">
+          <a id="artifactYandexLink" href="#" target="_blank" rel="noopener noreferrer"
+             onclick="Game.trackMapLinkClick()"
+             class="rpg-btn-blue w-full py-2.5 px-4 text-sm font-bold flex items-center justify-center gap-2 no-underline">
+            <span>🧭 Открыть маршрут в Яндекс Картах</span>
+          </a>
+        </div>
+      </div>
+
+      <!-- Нижние кнопки: Оценить или Вернуться к карте -->
+      <div class="p-3 bg-black/10 border-t-2 border-current/15 flex flex-wrap gap-2 justify-between">
+        <button onclick="UI.closeArtifactAndReturnMap()" class="rpg-btn-wood flex-1 py-2.5 px-3 text-xs sm:text-sm">
+          ← Вернуться к карте
+        </button>
+        <button onclick="UI.openRatingModal()" class="rpg-btn-gold flex-1 py-2.5 px-3 text-xs sm:text-sm font-extrabold">
+          ⭐ Оценить это место
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- МОДАЛЬНОЕ ОКНО: ОЦЕНКА И ЗАПИСЬ В ДНЕВНИК ("ТВОЙ ДНЕВНИК") -->
+  <div id="ratingModal" class="hidden fixed inset-0 z-50 bg-black/80 flex items-center justify-center p-4">
+    <div class="rpg-paper w-full max-w-md p-4 sm:p-5 relative">
+      <div class="flex items-center justify-between border-b-2 border-amber-900/20 pb-2 mb-3">
+        <div class="flex items-center gap-2">
+          <span class="text-xl">📖</span>
+          <h3 class="text-lg font-extrabold text-amber-950">Твой дневник</h3>
+        </div>
+        <button onclick="UI.closeRatingModal()" class="text-amber-900 hover:text-black font-bold text-lg px-2">✕</button>
+      </div>
+
+      <div class="text-center mb-3">
+        <div id="ratingPlaceName" class="text-sm font-bold text-amber-900 mb-2">Локация</div>
+        <div class="text-xs text-stone-600 mb-1.5">Поставь оценку месту:</div>
+        <!-- Интерактивные звездочки -->
+        <div id="starSelector" class="flex justify-center gap-2 my-1">
+          <button type="button" onclick="UI.setRatingStars(1)" class="star-btn text-3xl transition-transform hover:scale-110" data-star="1">★</button>
+          <button type="button" onclick="UI.setRatingStars(2)" class="star-btn text-3xl transition-transform hover:scale-110" data-star="2">★</button>
+          <button type="button" onclick="UI.setRatingStars(3)" class="star-btn text-3xl transition-transform hover:scale-110" data-star="3">★</button>
+          <button type="button" onclick="UI.setRatingStars(4)" class="star-btn text-3xl transition-transform hover:scale-110" data-star="4">★</button>
+          <button type="button" onclick="UI.setRatingStars(5)" class="star-btn text-3xl transition-transform hover:scale-110" data-star="5">★</button>
+        </div>
+      </div>
+
+      <div class="mb-4">
+        <label for="journalNoteInput" class="block text-xs font-bold text-amber-950 mb-1">Запиши свои впечатления:</label>
+        <textarea id="journalNoteInput" rows="3" placeholder="Например: дух захватывает, воздух чистейший, а хычины просто объедение..."
+          class="w-full p-2.5 rounded bg-white/90 border-2 border-dashed border-amber-800/50 text-stone-900 text-sm focus:outline-none focus:border-amber-700"></textarea>
+      </div>
+
+      <button onclick="UI.saveRatingAndNote()" class="rpg-btn w-full py-3 text-sm sm:text-base font-extrabold">
+        ✏️ Сохранить запись в дневник
+      </button>
+    </div>
+  </div>
+
+  <!-- МОДАЛЬНОЕ ОКНО: ДНЕВНИК ТУРИСТА -->
+  <div id="journalModal" class="hidden fixed inset-0 z-50 bg-black/80 flex items-center justify-center p-3 sm:p-5">
+    <div class="rpg-panel w-full max-w-2xl max-h-[88vh] flex flex-col overflow-hidden">
+      <div class="px-4 py-3 bg-amber-950/90 border-b-2 border-amber-600 flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <span class="text-2xl">📔</span>
+          <div>
+            <h2 class="text-base sm:text-lg font-extrabold text-amber-200">Дневник туриста по Нальчику</h2>
+            <p class="text-xs text-amber-300/75">Твои заметки, оценки и собранные секреты местных</p>
+          </div>
+        </div>
+        <button onclick="UI.closeJournal()" class="rpg-btn-wood px-3 py-1 text-sm font-bold">✕</button>
+      </div>
+
+      <div id="journalEntriesContainer" class="p-4 overflow-y-auto pixel-scroll space-y-3 flex-1 bg-[#2b1e17]">
+        <!-- Записи рендерятся динамически -->
+      </div>
+    </div>
+  </div>
+
+  <!-- МОДАЛЬНОЕ ОКНО: ДОСТИЖЕНИЯ -->
+  <div id="achievementsModal" class="hidden fixed inset-0 z-50 bg-black/80 flex items-center justify-center p-3 sm:p-5">
+    <div class="rpg-panel w-full max-w-xl max-h-[88vh] flex flex-col overflow-hidden">
+      <div class="px-4 py-3 bg-amber-950/90 border-b-2 border-amber-600 flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <span class="text-2xl">🏆</span>
+          <div>
+            <h2 class="text-base sm:text-lg font-extrabold text-amber-200">Достижения и титулы</h2>
+            <p id="achRankSummary" class="text-xs text-emerald-300">Текущий ранг: Новичок в городе</p>
+          </div>
+        </div>
+        <button onclick="UI.closeAchievements()" class="rpg-btn-wood px-3 py-1 text-sm font-bold">✕</button>
+      </div>
+
+      <div id="achievementsListContainer" class="p-4 overflow-y-auto pixel-scroll space-y-2.5 flex-1 bg-[#241914]">
+        <!-- Список достижений -->
+      </div>
+    </div>
+  </div>
+
+  <!-- ВСПЛЫВАЮЩЕЕ УВЕДОМЛЕНИЕ О ДОСТИЖЕНИИ (ТОСТ) -->
+  <div id="achievementToast" class="hidden fixed top-16 left-1/2 -translate-x-1/2 z-50 pointer-events-none w-[92%] max-w-sm">
+    <div class="rpg-panel border-amber-300 bg-gradient-to-r from-amber-950 via-stone-900 to-amber-950 p-3 flex items-center gap-3 shadow-2xl">
+      <div class="w-11 h-11 rounded bg-amber-500/20 border-2 border-amber-400 flex items-center justify-center text-2xl shrink-0">
+        🏆
+      </div>
+      <div>
+        <div class="text-[10px] uppercase tracking-wider font-extrabold text-amber-400">Новое достижение!</div>
+        <div id="toastTitle" class="text-sm font-extrabold text-white">Название награды</div>
+        <div id="toastDesc" class="text-xs text-amber-100/80">Описание награды</div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /**
+     * ============================================================================
+     * 1. ИНИЦИАЛИЗАЦИЯ TELEGRAM WEB APP SDK И ХРАНИЛИЩА
+     * ============================================================================
+     */
+    const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
+    if (tg) {
+      try {
+        tg.ready();
+        tg.expand();
+        if (tg.setHeaderColor) tg.setHeaderColor('#1e2921');
+        if (tg.setBackgroundColor) tg.setBackgroundColor('#141b17');
+      } catch (e) {
+        console.warn('Telegram WebApp init warning:', e);
+      }
+    }
+
+    /**
+     * ============================================================================
+     * 2. WEB AUDIO API СИНТЕЗАТОР ПИКСЕЛЬНЫХ ЗВУКОВ (БЕЗ ВНЕШНИХ ФАЙЛОВ)
+     * ============================================================================
+     */
+    const AudioFX = {
+      ctx: null,
+      enabled: true,
+
+      init() {
+        if (!this.ctx) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (AudioCtx) this.ctx = new AudioCtx();
+        }
+        if (this.ctx && this.ctx.state === 'suspended') {
+          this.ctx.resume();
+        }
+      },
+
+      toggle() {
+        this.enabled = !this.enabled;
+        document.getElementById('soundIconOn').classList.toggle('hidden', !this.enabled);
+        document.getElementById('soundIconOff').classList.toggle('hidden', this.enabled);
+        if (this.enabled) {
+          this.init();
+          this.playClick();
+        }
+      },
+
+      playTone(freq, type = 'square', duration = 0.08, volume = 0.06, slideTo = null) {
+        if (!this.enabled) return;
+        this.init();
+        if (!this.ctx) return;
+
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, now);
+        if (slideTo) {
+          osc.frequency.exponentialRampToValueAtTime(slideTo, now + duration);
+        }
+
+        gain.gain.setValueAtTime(volume, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+
+        osc.start(now);
+        osc.stop(now + duration);
+      },
+
+      playClick() {
+        this.playTone(520, 'square', 0.06, 0.05, 680);
+      },
+
+      playBlip(pitch = 420) {
+        // Звук печатной машинки в диалоге
+        const jitter = (Math.random() - 0.5) * 60;
+        this.playTone(pitch + jitter, 'triangle', 0.045, 0.04);
+      },
+
+      playEnterLocation() {
+        this.playTone(330, 'triangle', 0.1, 0.07);
+        setTimeout(() => this.playTone(440, 'triangle', 0.1, 0.07), 70);
+        setTimeout(() => this.playTone(660, 'triangle', 0.16, 0.08), 140);
+      },
+
+      playSuccess() {
+        const notes = [523.25, 659.25, 783.99, 1046.5];
+        notes.forEach((n, idx) => {
+          setTimeout(() => this.playTone(n, 'square', 0.14, 0.06), idx * 90);
+        });
+      }
+    };
+
+    /**
+     * ============================================================================
+     * 3. ДАННЫЕ ДОСТОПРИМЕЧАТЕЛЬНОСТЕЙ НАЛЬЧИКА, NPC И ДОСТИЖЕНИЙ
+     * ============================================================================
+     */
+    const LOCATIONS = [
+      {
+        id: 'atazhukin',
+        name: 'Атажукинский сад',
+        shortName: 'Атажукинский сад',
+        mapX: 0.34,
+        mapY: 0.48,
+        theme: 'sunset_alley',
+        artifactStyle: 'artifact-postcard',
+        artifactSubtitle: 'Курортная открытка • 1847 г.',
+        npc: {
+          name: 'Бабушка Фатима',
+          role: 'Старожил Липовой аллеи',
+          voicePitch: 480,
+          avatarType: 'grandma',
+          dialogues: [
+            {
+              emotion: 'happy',
+              text: 'Здравствуй, милок! Присядь рядышком. Атажукинский сад — самый большой парк на всём Северном Кавказе, ему уже больше ста семидесяти лет!'
+            },
+            {
+              emotion: 'thoughtful',
+              text: 'Знаешь наш главный секрет? Если пройти по центральной Липовой аллее ближе к вечеру, вон с той резной лавочки открывается волшебный вид на закатное небо над горами.'
+            },
+            {
+              emotion: 'delighted',
+              text: 'А ещё захвати нежареных грецких орехов! Местные рыжие белки совсем ручные — сами спускаются с сосен прямо на ладошку.'
+            }
+          ]
+        },
+        guide: {
+          desc: 'Величественный вход с белой колоннадой открывает путь в зеленое сердце Нальчика. Здесь растут редкие реликтовые деревья: гинкго билоба, канадские ели и вековые липы.',
+          route: 'пр. Шогенцукова / ул. Лермонтова. Остановка «Атажукинский сад» или «Площадь 400-летия».',
+          hours: 'Круглосуточно, вход свободный. Лучшее время — с 17:00 до заката.',
+          price: 'Бесплатно. Корм для белок и лебедей на озере — от 100 ₽.',
+          secret: 'На Липовой аллее у третьей лавочки от арки открывается лучший кадр заката в обрамлении крон, а у озера живут белые и черные лебеди.',
+          yandexUrl: 'https://yandex.ru/maps/?text=Атажукинский%20сад%20Нальчик'
+        }
+      },
+      {
+        id: 'sosruko',
+        name: 'Ресторан «Сосруко»',
+        shortName: 'Башня «Сосруко»',
+        mapX: 0.72,
+        mapY: 0.25,
+        theme: 'sosruko_night',
+        artifactStyle: 'artifact-parchment',
+        artifactSubtitle: 'Меню и грамота горного ресторана',
+        npc: {
+          name: 'Шеф-повар Аслан',
+          role: 'Мастер кавказской кухни',
+          voicePitch: 310,
+          avatarType: 'chef',
+          dialogues: [
+            {
+              emotion: 'happy',
+              text: 'Салам алейкум, дорогой гость! Видишь эту могучую голову богатыря Нартов и руку с огненным факелом? Это наш легендарный «Сосруко» на вершине Малой Кизиловки!'
+            },
+            {
+              emotion: 'delighted',
+              text: 'Мой тебе совет: поднимайся сюда на старой кресельной канатке ровно за 30 минут до заката. Увидишь, как Нальчик зажигается тысячами огней под тобой!'
+            },
+            {
+              emotion: 'thoughtful',
+              text: 'А за столом обязательно закажи тончайшие балкарские хычины с картофелем и домашним сыром и шкворчащий сыр на глиняной сковороде кеци.'
+            }
+          ]
+        },
+        guide: {
+          desc: 'Уникальный архитектурный символ Кабардино-Балкарии на высоте 600 метров. Здание выполнено в виде головы героя нартского эпоса Сосруко, подарившего людям огонь.',
+          route: 'Гора Малая Кизиловка. Подъем по канатной дороге от Курортного озера или на авто по серпантину.',
+          hours: 'Ежедневно с 11:00 до 23:00. Канатная дорога работает до 19:00–20:00.',
+          price: 'Канатная дорога ~400 ₽. Средний чек в ресторане: 1200–1800 ₽ (хычины от 250 ₽).',
+          secret: 'Самые живописные столики — на открытой смотровой террасе слева от башни. Вечером там прохладно — берите плед!',
+          yandexUrl: 'https://yandex.ru/maps/?text=Ресторан%20Сосруко%20Нальчик'
+        }
+      },
+      {
+        id: 'ferris',
+        name: 'Парк аттракционов и Колесо обозрения',
+        shortName: 'Колесо обозрения',
+        mapX: 0.23,
+        mapY: 0.28,
+        theme: 'ferris_evening',
+        artifactStyle: 'artifact-ticket',
+        artifactSubtitle: 'Посадочный билет № 07 • Парк Культуры',
+        npc: {
+          name: 'Мальчик Тимур',
+          role: 'Юный знаток аттракционов',
+          voicePitch: 620,
+          avatarType: 'boy',
+          dialogues: [
+            {
+              emotion: 'delighted',
+              text: 'Привет! Смотри, какое огромное колесо обозрения! Отсюда в ясную погоду виден сам двуглавый Эльбрус!'
+            },
+            {
+              emotion: 'thoughtful',
+              text: 'Лайфхак от меня: садись в закрытую кабинку с чистыми стеклами в первой половине дня — до полудня на вершинах гор почти нет облаков!'
+            },
+            {
+              emotion: 'happy',
+              text: 'А когда спустишься, загляни в киоск у деревянных башенок — там продают настоящий пломбир в вафельном стаканчике, как в детстве!'
+            }
+          ]
+        },
+        guide: {
+          desc: 'Уютный городок аттракционов внутри парковой зоны со сказочными деревянными башнями, каруселью с лошадками и панорамным колесом обозрения.',
+          route: 'Центральная часть Атажукинского сада, рядом с Зеленым театром.',
+          hours: 'Ежедневно с 10:00 до 22:00 (в летний сезон до 23:00).',
+          price: 'Колесо обозрения — 300 ₽, детские карусели — от 150 ₽.',
+          secret: 'Утром с 10:00 до 11:30 воздух максимально прозрачный: Эльбрус и Главный Кавказский хребет видны как на ладони.',
+          yandexUrl: 'https://yandex.ru/maps/?text=Колесо%20обозрения%20Атажукинский%20сад%20Нальчик'
+        }
+      },
+      {
+        id: 'kabardinskaya',
+        name: 'Улица Кабардинская',
+        shortName: 'Ул. Кабардинская',
+        mapX: 0.56,
+        mapY: 0.65,
+        theme: 'kabardinskaya_day',
+        artifactStyle: 'artifact-newspaper',
+        artifactSubtitle: 'Газета «Вестник Нальчика» • Пешеходный Арбат',
+        npc: {
+          name: 'Художник Мурат',
+          role: 'Букинист и уличный портретист',
+          voicePitch: 390,
+          avatarType: 'artist',
+          dialogues: [
+            {
+              emotion: 'happy',
+              text: 'Добро пожаловать на Кабардинскую — наш уютный пешеходный Арбат! Каждый кирпичик этих купеческих особняков дышит историей XIX века.'
+            },
+            {
+              emotion: 'thoughtful',
+              text: 'Обязательно загляни в узкие арки между старыми домами: там спрятаны крошечные кофейни, где варят ароматный кофе на песке с кардамоном.'
+            },
+            {
+              emotion: 'delighted',
+              text: 'А вечером над брусчаткой зажигаются гирлянды флажков и кованые фонари — лучшее место в городе для неспешного променада и фото!'
+            }
+          ]
+        },
+        guide: {
+          desc: 'Историческая пешеходная улица Нальчика с отреставрированными кирпичными фасадами, коваными фонарями, уличными музыкантами и уютными кофейнями.',
+          route: 'От ул. Ногмова до ул. Кешокова (исторический центр города).',
+          hours: 'Круглосуточно. Кофейни и лавки открыты с 09:00 до 22:00.',
+          price: 'Прогулка бесплатно. Кофе на песке и десерты — от 180 ₽.',
+          secret: 'Обратите внимание на мемориальные таблички и старинные балкончики на доме № 17, а в книжной лавке можно найти редкие открытки старого Нальчика.',
+          yandexUrl: 'https://yandex.ru/maps/?text=Кабардинская%20улица%20Нальчик'
+        }
+      },
+      {
+        id: 'steps1000',
+        name: 'Тропа «1000 ступеней»',
+        shortName: '1000 ступеней',
+        mapX: 0.81,
+        mapY: 0.55,
+        theme: 'forest_steps',
+        artifactStyle: 'artifact-route',
+        artifactSubtitle: 'Маршрутный лист терренкура • Большая Кизиловка',
+        npc: {
+          name: 'Дедушка Хасан',
+          role: 'Смотритель горного терренкура',
+          voicePitch: 340,
+          avatarType: 'ranger',
+          dialogues: [
+            {
+              emotion: 'happy',
+              text: 'Ого, смелый путник! Решил покорить знаменитые «1000 ступеней» на гору Большая Кизиловка? Воздух здесь целебный — сосны, буки и горный ветер.'
+            },
+            {
+              emotion: 'thoughtful',
+              text: 'Не торопись на старте! Иди ровным шагом, делай паузы на смотровых площадках. Кстати, если сосчитаешь все ступени — их там даже чуть больше тысячи!'
+            },
+            {
+              emotion: 'delighted',
+              text: 'На полпути справа от тропы бьет прохладный горный родник, а на самой вершине тебя ждет панорама всего курортного района.'
+            }
+          ]
+        },
+        guide: {
+          desc: 'Знаменитый оздоровительный терренкур, поднимающийся по лесистому склону горы Большая Кизиловка среди вековых сосен и дубов.',
+          route: 'Начало тропы у Курортного озера (район Долинск, ул. Марко Вовчок).',
+          hours: 'Круглосуточно, рекомендуется подъем в светлое время суток.',
+          price: 'Бесплатно. Наденьте удобную спортивную обувь.',
+          secret: 'Подъем занимает 25–35 минут. На верхней площадке можно покормить лесных птиц и увидеть сразу все 4 курортных озера Нальчика.',
+          yandexUrl: 'https://yandex.ru/maps/?text=1000%20ступеней%20Нальчик'
+        }
+      },
+      {
+        id: 'theater',
+        name: 'Памятник «Навеки с Россией» и Театр',
+        shortName: 'Площадь Согласия',
+        mapX: 0.45,
+        mapY: 0.81,
+        theme: 'theater_plaza',
+        artifactStyle: 'artifact-program',
+        artifactSubtitle: 'Театральная программка • Площадь 400-летия',
+        npc: {
+          name: 'Билетерша Мадина',
+          role: 'Хранительница Музыкального театра',
+          voicePitch: 520,
+          avatarType: 'usher',
+          dialogues: [
+            {
+              emotion: 'happy',
+              text: 'Добрый день! Вы на самой торжественной площади города — перед вами монумент «Навеки с Россией», посвященный княгине Марии Темрюковне.'
+            },
+            {
+              emotion: 'delighted',
+              text: 'А прямо за памятником — наш Государственный музыкальный театр. Если попадете на концерт легендарного ансамбля «Кабардинка» — запомните это на всю жизнь!'
+            },
+            {
+              emotion: 'thoughtful',
+              text: 'Вечером здесь включают красивую подсветку колонн и поющий фонтан. Обязательно загляните на афишу у входа — билеты часто есть прямо перед началом.'
+            }
+          ]
+        },
+        guide: {
+          desc: 'Архитектурный ансамбль площади 400-летия присоединения Кабарды к России: бронзовый монумент с факелом, цветники, аллея голубей и Музыкальный театр.',
+          route: 'пр. Шогенцукова, 2 / Площадь 400-летия (в 3 минутах ходьбы от входа в Атажукинский сад).',
+          hours: 'Площадь — круглосуточно. Касса театра: 10:00–19:00.',
+          price: 'Осмотр площади бесплатно. Билеты в театр — от 400 до 1500 ₽.',
+          secret: 'Сразу за театром начинается тихий сквер с каскадом фонтанов, где летом спасаются от полуденного зноя.',
+          yandexUrl: 'https://yandex.ru/maps/?text=Музыкальный%20театр%20Нальчик%20Навеки%20с%20Россией'
+        }
+      }
+    ];
+
+    const ACHIEVEMENTS = [
+      {
+        id: 'first_step',
+        title: 'Первый шаг в Нальчике',
+        desc: 'Поговорите с первым местным жителем на одной из локаций.',
+        icon: '🥾',
+        check: (state) => state.talkedIds.length >= 1
+      },
+      {
+        id: 'gourmet',
+        title: 'Гурман у Сосруко',
+        desc: 'Узнайте секрет хычинов и канатной дороги у шеф-повара Аслана.',
+        icon: '🥟',
+        check: (state) => state.talkedIds.includes('sosruko')
+      },
+      {
+        id: 'climber',
+        title: 'Покоритель 1000 ступеней',
+        desc: 'Поднимитесь по горному терренкуру на Большую Кизиловку.',
+        icon: '⛰️',
+        check: (state) => state.talkedIds.includes('steps1000')
+      },
+      {
+        id: 'chronicler',
+        title: 'Летописец Кабардино-Балкарии',
+        desc: 'Оставьте первую личную заметку в Дневнике туриста.',
+        icon: '✍️',
+        check: (state) => Object.values(state.reviews).some(r => r.note && r.note.trim().length > 0)
+      },
+      {
+        id: 'knowledgeable',
+        title: 'Знающий путник',
+        desc: 'Изучите и оцените половину достопримечательностей города (3 из 6).',
+        icon: '🧭',
+        check: (state) => Object.keys(state.reviews).length >= 3
+      },
+      {
+        id: 'true_local',
+        title: 'Почетный местный Нальчика',
+        desc: 'Посетите и оцените все 6 главных жемчужин столицы КБР!',
+        icon: '👑',
+        check: (state) => Object.keys(state.reviews).length >= 6
+      }
+    ];
+
+    /**
+     * ============================================================================
+     * 4. СОСТОЯНИЕ ИГРОКА И СОХРАНЕНИЕ (LOCALSTORAGE + TELEGRAM CLOUDSTORAGE)
+     * ============================================================================
+     */
+    const State = {
+      data: {
+        talkedIds: [],      // ID локаций, где поговорили с NPC
+        reviews: {},        // { [locId]: { stars: 5, note: '...', date: '...' } }
+        unlockedAch: [],    // ID разблокированных достижений
+        unreadJournal: false
+      },
+
+      load() {
+        try {
+          const raw = localStorage.getItem('nalchik_pixel_guide_v1');
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            this.data = { ...this.data, ...parsed };
+          }
+        } catch (e) {
+          console.warn('Storage load error:', e);
+        }
+        if (tg && tg.CloudStorage) {
+          try {
+            tg.CloudStorage.getItem('nalchik_guide_state', (err, val) => {
+              if (!err && val) {
+                const cloud = JSON.parse(val);
+                this.data = { ...this.data, ...cloud };
+                UI.updateHud();
+              }
+            });
+          } catch (e) {}
+        }
+      },
+
+      save() {
+        const serialized = JSON.stringify(this.data);
+        try {
+          localStorage.setItem('nalchik_pixel_guide_v1', serialized);
+        } catch (e) {}
+        if (tg && tg.CloudStorage) {
+          try {
+            tg.CloudStorage.setItem('nalchik_guide_state', serialized);
+          } catch (e) {}
+        }
+        this.checkAchievements();
+        UI.updateHud();
+      },
+
+      checkAchievements() {
+        let newlyUnlocked = null;
+        ACHIEVEMENTS.forEach(ach => {
+          if (!this.data.unlockedAch.includes(ach.id) && ach.check(this.data)) {
+            this.data.unlockedAch.push(ach.id);
+            newlyUnlocked = ach;
+          }
+        });
+        if (newlyUnlocked) {
+          try {
+            localStorage.setItem('nalchik_pixel_guide_v1', JSON.stringify(this.data));
+          } catch (e) {}
+          UI.showAchievementToast(newlyUnlocked);
+          AudioFX.playSuccess();
+        }
+      },
+
+      getRankTitle() {
+        const count = Object.keys(this.data.reviews).length;
+        if (count >= 6) return 'Почетный местный';
+        if (count >= 4) return 'Знающий путник';
+        if (count >= 2) return 'Любознательный турист';
+        if (this.data.talkedIds.length >= 1) return 'Гость курорта';
+        return 'Новичок в городе';
+      }
+    };
+
+    /**
+     * ============================================================================
+     * 5. ПРОЦЕДУРНЫЙ 32-БИТНЫЙ ПИКСЕЛЬ-АРТ РЕНДЕРЕР (КАРТА, МИНИАТЮРЫ, СЦЕНЫ, NPC)
+     * ============================================================================
+     */
+    const PixelArt = {
+      // Вспомогательная функция отрисовки четких пиксельных блоков
+      px(ctx, x, y, w, h, color) {
+        ctx.fillStyle = color;
+        ctx.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h));
+      },
+
+      // Рисуем пиксельное дерево с объемной кроной и тенью
+      drawTree(ctx, x, y, scale = 1, type = 'deciduous', windOffset = 0) {
+        const s = scale;
+        // Мягкая тень на земле
+        ctx.fillStyle = 'rgba(18, 36, 20, 0.32)';
+        ctx.beginPath();
+        ctx.ellipse(x, y + 2 * s, 11 * s, 5 * s, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        if (type === 'pine') {
+          // Ствол
+          this.px(ctx, x - 2 * s, y - 10 * s, 4 * s, 11 * s, '#4a2e1b');
+          this.px(ctx, x, y - 10 * s, 2 * s, 11 * s, '#362011');
+          // Ярусы хвои
+          const tiers = [
+            { yOff: -12, w: 18, h: 7 },
+            { yOff: -18, w: 14, h: 7 },
+            { yOff: -24, w: 10, h: 6 },
+            { yOff: -29, w: 5, h: 5 }
+          ];
+          tiers.forEach((t, idx) => {
+            const sway = windOffset * (idx + 1) * 0.35;
+            this.px(ctx, x - (t.w / 2) * s + sway, y + t.yOff * s, t.w * s, t.h * s, '#1f4f32');
+            this.px(ctx, x - (t.w / 2 - 1) * s + sway, y + t.yOff * s, (t.w - 3) * s, (t.h - 2) * s, '#2e6f44');
+            this.px(ctx, x - (t.w / 2 - 2) * s + sway, y + (t.yOff + 1) * s, (t.w - 6) * s, 2 * s, '#43915a');
+          });
+        } else {
+          // Лиственное дерево (липа/дуб)
+          this.px(ctx, x - 2 * s, y - 9 * s, 4 * s, 10 * s, '#593822');
+          this.px(ctx, x + 0.5 * s, y - 9 * s, 1.5 * s, 10 * s, '#3d2515');
+          const sway = windOffset * 1.1;
+          // Темная основа кроны
+          this.px(ctx, x - 10 * s + sway, y - 21 * s, 20 * s, 13 * s, '#265c2e');
+          this.px(ctx, x - 8 * s + sway, y - 24 * s, 16 * s, 16 * s, '#265c2e');
+          // Средний свет
+          this.px(ctx, x - 9 * s + sway, y - 21 * s, 16 * s, 10 * s, '#3b853e');
+          this.px(ctx, x - 6 * s + sway, y - 23 * s, 12 * s, 12 * s, '#3b853e');
+          // Солнечный блик сверху слева
+          this.px(ctx, x - 7 * s + sway, y - 22 * s, 10 * s, 6 * s, '#5cb34d');
+          this.px(ctx, x - 5 * s + sway, y - 21 * s, 5 * s, 3 * s, '#82d166');
+        }
+      },
+
+      // Рисуем парковый фонарь
+      drawLamp(ctx, x, y, isEvening = false) {
+        ctx.fillStyle = 'rgba(0,0,0,0.28)';
+        ctx.fillRect(x - 4, y - 1, 8, 3);
+        this.px(ctx, x - 2, y - 3, 4, 3, '#2b2d30');
+        this.px(ctx, x - 1, y - 18, 2, 16, '#3c4045');
+        this.px(ctx, x - 3, y - 22, 6, 4, '#222426');
+        this.px(ctx, x - 2, y - 21, 4, 3, '#ffe885');
+        // Теплое свечение
+        const grad = ctx.createRadialGradient(x, y - 20, 1, x, y - 20, isEvening ? 22 : 12);
+        grad.addColorStop(0, 'rgba(255, 232, 120, 0.55)');
+        grad.addColorStop(1, 'rgba(255, 210, 80, 0)');
+        ctx.fillStyle = grad;
+        ctx.beginPath();
+        ctx.arc(x, y - 20, isEvening ? 22 : 12, 0, Math.PI * 2);
+        ctx.fill();
+      },
+
+      // Рисуем гуляющего пиксельного человечка на карте
+      drawWalker(ctx, x, y, colorShirt, colorPants, stepPhase) {
+        const bob = Math.abs(Math.sin(stepPhase)) * 1.5;
+        ctx.fillStyle = 'rgba(0,0,0,0.25)';
+        ctx.fillRect(x - 3, y - 1, 6, 2);
+        // Ноги
+        const legOff = Math.sin(stepPhase) * 1.5;
+        this.px(ctx, x - 2, y - 5 + legOff * 0.4, 2, 4, colorPants);
+        this.px(ctx, x + 0.5, y - 5 - legOff * 0.4, 2, 4, colorPants);
+        // Тело
+        this.px(ctx, x - 2.5, y - 10 - bob, 5, 5, colorShirt);
+        // Голова
+        this.px(ctx, x - 2, y - 14 - bob, 4, 4, '#f2c29b');
+        this.px(ctx, x - 2, y - 15 - bob, 4, 2, '#3b281c');
+      },
+
+      /**
+       * ОТРИСОВКА 6 ИЗОМЕТРИЧЕСКИХ МИНИАТЮР ДОСТОПРИМЕЧАТЕЛЬНОСТЕЙ НА КАРТЕ
+       * Вдохновлено прикрепленными референсами пользователя!
+       */
+      drawLandmarkMiniature(ctx, locId, cx, cy, time, isHovered) {
+        ctx.save();
+        if (isHovered) {
+          ctx.translate(0, -3);
+        }
+
+        // Изометрический постамент / островок под миниатюрой
+        ctx.fillStyle = 'rgba(15, 28, 18, 0.42)';
+        ctx.beginPath();
+        ctx.ellipse(cx, cy + 16, 48, 24, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Подсветка при наведении
+        if (isHovered) {
+          ctx.strokeStyle = '#ffe066';
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.ellipse(cx, cy + 14, 50, 25, 0, 0, Math.PI * 2);
+          ctx.stroke();
+        }
+
+        switch (locId) {
+          case 'atazhukin': {
+            // АТАЖУКИНСКИЙ САД: Белая колоннада, алая растяжка и зеленая аллея (как на референсе 1)
+            // Основание площадки
+            ctx.fillStyle = '#c8beaa';
+            ctx.beginPath();
+            ctx.ellipse(cx, cy + 12, 42, 20, 0, 0, Math.PI * 2);
+            ctx.fill();
+            // Аллея
+            this.px(ctx, cx - 14, cy - 4, 28, 24, '#dfd5c0');
+            // Левая и правая башни-колоннады
+            [-22, 10].forEach(dx => {
+              this.px(ctx, cx + dx, cy - 26, 12, 32, '#dcd6c8');
+              this.px(ctx, cx + dx + 2, cy - 24, 3, 26, '#ffffff');
+              this.px(ctx, cx + dx + 7, cy - 24, 3, 26, '#f2ede2');
+              // Капитель и карниз
+              this.px(ctx, cx + dx - 2, cy - 30, 16, 4, '#f7f4eb');
+              this.px(ctx, cx + dx - 1, cy - 32, 14, 2, '#9e9789');
+              // Тумба у входа
+              this.px(ctx, cx + dx + 1, cy + 4, 10, 6, '#b5aea0');
+            });
+            // Верхняя перемычка с вывеской «Атажукинский сад»
+            this.px(ctx, cx - 14, cy - 26, 28, 5, '#2b4a33');
+            this.px(ctx, cx - 12, cy - 21, 24, 4, '#b83227'); // Баннер
+            this.px(ctx, cx - 10, cy - 20, 20, 2, '#f5d061');
+            // Деревья по бокам
+            this.drawTree(ctx, cx - 32, cy + 4, 0.75, 'deciduous', Math.sin(time * 2) * 0.5);
+            this.drawTree(ctx, cx + 32, cy + 4, 0.75, 'deciduous', Math.sin(time * 2 + 1) * 0.5);
+            break;
+          }
+
+          case 'sosruko': {
+            // РЕСТОРАН СОСРУКО: Голова богатыря с синим куполом и рука с огнем (референс 5 и 8)
+            // Скалистое основание
+            ctx.fillStyle = '#6b6359';
+            ctx.beginPath();
+            ctx.ellipse(cx, cy + 14, 44, 21, 0, 0, Math.PI * 2);
+            ctx.fill();
+            // Стена террасы
+            this.px(ctx, cx - 26, cy - 8, 36, 18, '#d4b483');
+            this.px(ctx, cx - 26, cy - 10, 36, 3, '#8c6b43');
+            // Голова-башня Сосруко справа
+            this.px(ctx, cx + 4, cy - 32, 22, 38, '#d9b382');
+            // Черты лица богатыря
+            this.px(ctx, cx + 7, cy - 22, 6, 3, '#5c4028'); // бровь/глаз
+            this.px(ctx, cx + 16, cy - 22, 6, 3, '#5c4028');
+            this.px(ctx, cx + 13, cy - 20, 3, 9, '#b58958'); // нос
+            this.px(ctx, cx + 9, cy - 9, 10, 2, '#6e4c30'); // губы
+            // Шлем / купол
+            this.px(ctx, cx + 2, cy - 36, 26, 4, '#e6dfd3');
+            this.px(ctx, cx + 5, cy - 42, 20, 6, '#386fa4');
+            this.px(ctx, cx + 9, cy - 47, 12, 5, '#59a5d8');
+            this.px(ctx, cx + 14, cy - 52, 2, 5, '#e6dfd3');
+            // Рука с чашей и факелом слева
+            this.px(ctx, cx - 32, cy - 14, 10, 22, '#e8dec8');
+            this.px(ctx, cx - 36, cy - 18, 18, 5, '#ffffff');
+            // Анимированный огонь в чаше!
+            const flicker = Math.sin(time * 10) * 2;
+            this.px(ctx, cx - 31, cy - 26 - flicker, 8, 8, '#e63946');
+            this.px(ctx, cx - 29, cy - 29 - flicker, 4, 6, '#ffb703');
+            break;
+          }
+
+          case 'ferris': {
+            // ПАРК АТТРАКЦИОНОВ И ВРАЩАЮЩЕЕСЯ КОЛЕСО ОБОЗРЕНИЯ (референс 7)
+            ctx.fillStyle = '#5a823c';
+            ctx.beginPath();
+            ctx.ellipse(cx, cy + 14, 44, 21, 0, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Колесо обозрения на заднем плане (анимированное вращение!)
+            const wheelX = cx;
+            const wheelY = cy - 24;
+            const radius = 21;
+            const angleOffset = time * 0.65;
+
+            ctx.strokeStyle = '#5c3c24';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.arc(wheelX, wheelY, radius, 0, Math.PI * 2);
+            ctx.stroke();
+
+            // Спицы и разноцветные кабинки
+            const cabinColors = ['#e63946', '#ffb703', '#2a9d8f', '#3a86ff', '#fb5607', '#8338ec'];
+            for (let i = 0; i < 6; i++) {
+              const a = angleOffset + (i * Math.PI) / 3;
+              const kx = wheelX + Math.cos(a) * radius;
+              const ky = wheelY + Math.sin(a) * radius;
+              ctx.strokeStyle = '#7a5233';
+              ctx.lineWidth = 1.5;
+              ctx.beginPath();
+              ctx.moveTo(wheelX, wheelY);
+              ctx.lineTo(kx, ky);
+              ctx.stroke();
+              // Кабинка
+              this.px(ctx, kx - 3, ky - 2, 6, 5, cabinColors[i]);
+              this.px(ctx, kx - 2, ky - 1, 4, 2, '#fff3b0');
+            }
+
+            // Две сказочные деревянные башни с красными крышами на переднем плане
+            [-22, 12].forEach(dx => {
+              this.px(ctx, cx + dx, cy - 16, 11, 24, '#7d4e2d');
+              this.px(ctx, cx + dx + 3, cy - 11, 4, 5, '#a8dadc'); // окошко
+              // Острая красная крыша
+              this.px(ctx, cx + dx - 2, cy - 20, 15, 4, '#c1121f');
+              this.px(ctx, cx + dx, cy - 25, 11, 5, '#d62828');
+              this.px(ctx, cx + dx + 3, cy - 30, 5, 5, '#e63946');
+            });
+            // Арка-вывеска между башнями
+            this.px(ctx, cx - 11, cy - 14, 22, 5, '#9c6644');
+            break;
+          }
+
+          case 'kabardinskaya': {
+            // УЛИЦА КАБАРДИНСКАЯ: Кирпичные купеческие дома, брусчатка и гирлянды (референс 2)
+            ctx.fillStyle = '#b8b2a6';
+            ctx.beginPath();
+            ctx.ellipse(cx, cy + 14, 44, 21, 0, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Красный кирпичный особняк слева
+            this.px(ctx, cx - 30, cy - 22, 26, 28, '#9e3b2b');
+            this.px(ctx, cx - 31, cy - 25, 28, 4, '#59636e'); // крыша
+            // Белые наличники окон
+            for (let row = 0; row < 2; row++) {
+              for (let col = 0; col < 3; col++) {
+                this.px(ctx, cx - 26 + col * 7, cy - 18 + row * 10, 4, 6, '#f8f9fa');
+              }
+            }
+
+            // Светлый особняк справа
+            this.px(ctx, cx + 2, cy - 26, 24, 30, '#e8dcc5');
+            this.px(ctx, cx + 1, cy - 29, 26, 4, '#6b442a');
+            for (let col = 0; col < 3; col++) {
+              this.px(ctx, cx + 5 + col * 7, cy - 21, 4, 6, '#495057');
+              this.px(ctx, cx + 5 + col * 7, cy - 11, 4, 6, '#495057');
+            }
+
+            // Гирлянда флажков над улицей
+            const flagColors = ['#e63946', '#ffb703', '#2a9d8f', '#3a86ff', '#f77f00'];
+            for (let i = 0; i < 6; i++) {
+              const fx = cx - 12 + i * 4.5;
+              const fy = cy - 14 + Math.sin(i * 0.6) * 3;
+              this.px(ctx, fx, fy, 3, 4, flagColors[i % flagColors.length]);
+            }
+            // Кованый фонарь в центре
+            this.drawLamp(ctx, cx - 2, cy + 12, false);
+            break;
+          }
+
+          case 'steps1000': {
+            // ТРОПА 1000 СТУПЕНЕЙ: Каменная лестница в лесу (референс 3)
+            ctx.fillStyle = '#9c5a25';
+            ctx.beginPath();
+            ctx.ellipse(cx, cy + 14, 42, 21, 0, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Уходящая вверх каменная лестница
+            for (let i = 0; i < 11; i++) {
+              const stepY = cy + 16 - i * 3.2;
+              const stepX = cx - 10 + i * 1.1;
+              const stepW = 20 - i * 0.6;
+              this.px(ctx, stepX, stepY, stepW, 2.5, i % 2 === 0 ? '#cbc4b8' : '#b0a899');
+              this.px(ctx, stepX, stepY + 2, stepW, 1, '#5e584f');
+            }
+
+            // Хвойные и лиственные деревья по краям лестницы
+            this.drawTree(ctx, cx - 22, cy + 6, 0.85, 'pine', Math.sin(time * 2) * 0.4);
+            this.drawTree(ctx, cx - 15, cy - 10, 0.75, 'deciduous', 0);
+            this.drawTree(ctx, cx + 21, cy + 4, 0.85, 'deciduous', Math.cos(time * 2) * 0.4);
+            this.drawTree(ctx, cx + 16, cy - 12, 0.75, 'pine', 0);
+            break;
+          }
+
+          case 'theater': {
+            // ПАМЯТНИК «НАВЕКИ С РОССИЕЙ» И МУЗЫКАЛЬНЫЙ ТЕАТР (референс 6)
+            ctx.fillStyle = '#b5b8ba';
+            ctx.beginPath();
+            ctx.ellipse(cx, cy + 14, 45, 21, 0, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Здание Музыкального театра на заднем плане
+            this.px(ctx, cx - 28, cy - 22, 56, 20, '#dfd6c7');
+            this.px(ctx, cx - 30, cy - 25, 60, 4, '#5c5349');
+            // Красная вывеска театра
+            this.px(ctx, cx + 6, cy - 24, 20, 2.5, '#c1121f');
+            // Колонны фасада
+            for (let i = 0; i < 7; i++) {
+              this.px(ctx, cx - 24 + i * 8, cy - 18, 3, 15, '#7a7065');
+            }
+
+            // Постамент и статуя Марии Темрюковны в центре
+            this.px(ctx, cx - 9, cy - 4, 18, 14, '#8d99ae');
+            this.px(ctx, cx - 11, cy + 8, 22, 4, '#6c757d');
+            // Фигура в национальном платье
+            this.px(ctx, cx - 5, cy - 24, 10, 20, '#526356');
+            this.px(ctx, cx - 3, cy - 29, 6, 5, '#6b7d6f');
+            // Поднятая рука с факелом
+            this.px(ctx, cx - 8, cy - 33, 3, 10, '#526356');
+            this.px(ctx, cx - 9, cy - 36, 5, 3, '#e09f3e');
+            break;
+          }
+        }
+
+        ctx.restore();
+      },
+
+      /**
+       * ОТРИСОВКА КРУПНЫХ ПИКСЕЛЬНЫХ ПОРТРЕТОВ NPC В ДИАЛОГЕ (64x64)
+       */
+      drawNpcPortrait(canvas, avatarType, emotion, time) {
+        const ctx = canvas.getContext('2d');
+        ctx.imageSmoothingEnabled = false;
+        ctx.clearRect(0, 0, 64, 64);
+
+        // Фон портрета с мягким градиентом
+        const bgGrad = ctx.createLinearGradient(0, 0, 0, 64);
+        bgGrad.addColorStop(0, '#2a3d45');
+        bgGrad.addColorStop(1, '#182226');
+        ctx.fillStyle = bgGrad;
+        ctx.fillRect(0, 0, 64, 64);
+
+        const blink = Math.sin(time * 3.5) > 0.96;
+        const talkBounce = Math.abs(Math.sin(time * 8)) * 1;
+
+        // Общая база лица
+        const drawFaceBase = (skinColor, shadowColor) => {
+          // Шея
+          this.px(ctx, 25, 42, 14, 10, shadowColor);
+          // Голова
+          this.px(ctx, 20, 18, 24, 25, skinColor);
+          this.px(ctx, 22, 43, 20, 3, skinColor);
+          // Тени скул
+          this.px(ctx, 20, 34, 3, 8, shadowColor);
+          this.px(ctx, 41, 34, 3, 8, shadowColor);
+          // Нос
+          this.px(ctx, 30, 28, 4, 7, shadowColor);
+          this.px(ctx, 31, 28, 2, 6, skinColor);
+        };
+
+        const drawEyesAndMouth = (eyeColor = '#211711') => {
+          // Глаза
+          if (blink) {
+            this.px(ctx, 24, 28, 5, 1, eyeColor);
+            this.px(ctx, 35, 28, 5, 1, eyeColor);
+          } else {
+            this.px(ctx, 24, 26, 5, 4, '#ffffff');
+            this.px(ctx, 35, 26, 5, 4, '#ffffff');
+            this.px(ctx, 26, 26, 3, 4, eyeColor);
+            this.px(ctx, 37, 26, 3, 4, eyeColor);
+            this.px(ctx, 26, 26, 1, 1, '#ffffff'); // блик
+            this.px(ctx, 37, 26, 1, 1, '#ffffff');
+          }
+
+          // Рот в зависимости от эмоции
+          if (emotion === 'delighted') {
+            this.px(ctx, 27, 37, 10, 4, '#7a2222');
+            this.px(ctx, 28, 37, 8, 1, '#ffffff');
+          } else if (emotion === 'thoughtful') {
+            this.px(ctx, 28, 38, 8, 2, '#6e3b2e');
+          } else {
+            // Улыбка
+            this.px(ctx, 27, 37, 10, 2, '#7a3b2e');
+            this.px(ctx, 26, 36, 2, 1, '#7a3b2e');
+            this.px(ctx, 36, 36, 2, 1, '#7a3b2e');
+          }
+        };
+
+        if (avatarType === 'chef') {
+          // Шеф-повар Аслан (как на референсе 9)
+          // Плечи и китель
+          this.px(ctx, 10, 48, 44, 16, '#f8f9fa');
+          this.px(ctx, 18, 48, 28, 16, '#6b1d1d'); // бордовый фартук
+          drawFaceBase('#e09f73', '#bd7b50');
+          // Щетина и усы
+          this.px(ctx, 21, 35, 22, 10, '#4a3c35');
+          this.px(ctx, 26, 35, 12, 3, '#2b211c');
+          drawEyesAndMouth();
+          // Брови
+          this.px(ctx, 23, 23, 6, 2, '#2b211c');
+          this.px(ctx, 35, 23, 6, 2, '#2b211c');
+          // Высокий белый поварской колпак
+          this.px(ctx, 19, 13, 26, 6, '#e9ecef');
+          this.px(ctx, 16, 5, 32, 9, '#ffffff');
+          this.px(ctx, 18, 3, 28, 3, '#ffffff');
+        } else if (avatarType === 'grandma') {
+          // Бабушка Фатима в уютной шали и очках
+          this.px(ctx, 10, 48, 44, 16, '#9c3d32'); // бордовая кофта
+          this.px(ctx, 14, 46, 36, 18, '#d97736'); // теплая шаль
+          drawFaceBase('#f2cbb0', '#d4a385');
+          // Седой пучок и волосы
+          this.px(ctx, 24, 8, 16, 7, '#dee2e6');
+          this.px(ctx, 19, 14, 26, 7, '#ced4da');
+          drawEyesAndMouth();
+          // Очки
+          ctx.strokeStyle = '#3b281c';
+          ctx.lineWidth = 1.5;
+          ctx.strokeRect(23, 25, 7, 6);
+          ctx.strokeRect(34, 25, 7, 6);
+          this.px(ctx, 30, 27, 4, 1, '#3b281c');
+        } else if (avatarType === 'boy') {
+          // Мальчик Тимур с кепкой и шариком
+          this.px(ctx, 12, 49, 40, 15, '#2a9d8f');
+          this.px(ctx, 22, 49, 20, 15, '#e9c46a');
+          drawFaceBase('#f5cba7', '#d9a57c');
+          drawEyesAndMouth();
+          // Веснушки
+          this.px(ctx, 23, 32, 1, 1, '#b5653b');
+          this.px(ctx, 40, 32, 1, 1, '#b5653b');
+          // Яркая кепка
+          this.px(ctx, 19, 13, 26, 7, '#e63946');
+          this.px(ctx, 24, 17, 23, 3, '#c1121f');
+          // Воздушный шарик сбоку
+          this.px(ctx, 52, 10 + talkBounce, 9, 11, '#ffbe0b');
+          this.px(ctx, 56, 21 + talkBounce, 1, 26, '#ffffff');
+        } else if (avatarType === 'artist') {
+          // Художник Мурат в берете и шарфе
+          this.px(ctx, 10, 48, 44, 16, '#4a3728');
+          this.px(ctx, 22, 47, 20, 7, '#c1121f'); // шарф
+          drawFaceBase('#e6b08a', '#c28863');
+          this.px(ctx, 27, 40, 10, 5, '#3b281c'); // бородка
+          drawEyesAndMouth();
+          // Берет художника
+          this.px(ctx, 16, 12, 30, 7, '#2b2d42');
+          this.px(ctx, 20, 9, 24, 4, '#3d405b');
+        } else if (avatarType === 'ranger') {
+          // Смотритель тропы Дедушка Хасан в папахе/шляпе
+          this.px(ctx, 10, 48, 44, 16, '#386641');
+          drawFaceBase('#dba278', '#b57b52');
+          // Седые усы и борода
+          this.px(ctx, 21, 36, 22, 9, '#e9ecef');
+          drawEyesAndMouth();
+          // Горская папаха
+          this.px(ctx, 17, 7, 30, 12, '#3d342c');
+          this.px(ctx, 19, 9, 26, 8, '#594d42');
+        } else {
+          // Билетерша театра Мадина
+          this.px(ctx, 10, 48, 44, 16, '#5e2139');
+          this.px(ctx, 25, 48, 14, 16, '#f8f9fa');
+          drawFaceBase('#f5cbb0', '#d6a485');
+          // Темные локоны
+          this.px(ctx, 18, 14, 28, 8, '#241715');
+          this.px(ctx, 17, 20, 4, 24, '#241715');
+          this.px(ctx, 43, 20, 4, 24, '#241715');
+          drawEyesAndMouth();
+        }
+      },
+
+      /**
+       * ОТРИСОВКА ПОЛНОЭКРАННЫХ АТМОСФЕРНЫХ СЦЕН ДЛЯ КАЖДОЙ ДОСТОПРИМЕЧАТЕЛЬНОСТИ
+       */
+      drawLocationScene(ctx, w, h, loc, time) {
+        const theme = loc.theme;
+
+        // 1. НЕБО И ГОРЫ НА ГОРИЗОНТЕ
+        const skyGrad = ctx.createLinearGradient(0, 0, 0, h * 0.65);
+        if (theme === 'sosruko_night' || theme === 'ferris_evening') {
+          skyGrad.addColorStop(0, '#141b33');
+          skyGrad.addColorStop(0.55, '#3b2d5e');
+          skyGrad.addColorStop(1, '#c86d51');
+        } else if (theme === 'sunset_alley') {
+          skyGrad.addColorStop(0, '#2c3e66');
+          skyGrad.addColorStop(0.5, '#9e5866');
+          skyGrad.addColorStop(1, '#f4a261');
+        } else {
+          skyGrad.addColorStop(0, '#4ea8de');
+          skyGrad.addColorStop(0.7, '#90e0ef');
+          skyGrad.addColorStop(1, '#caf0f8');
+        }
+        ctx.fillStyle = skyGrad;
+        ctx.fillRect(0, 0, w, h);
+
+        // Звезды для вечерних сцен
+        if (theme === 'sosruko_night' || theme === 'ferris_evening') {
+          for (let i = 0; i < 35; i++) {
+            const sx = ((i * 197) % w);
+            const sy = ((i * 89) % (h * 0.35));
+            const alpha = 0.4 + Math.sin(time * 3 + i) * 0.4;
+            ctx.fillStyle = `rgba(255, 250, 220, ${alpha})`;
+            ctx.fillRect(sx, sy, 2, 2);
+          }
+        }
+
+        // Двуглавый Эльбрус и Кавказский хребет на фоне
+        ctx.fillStyle = theme === 'sosruko_night' ? '#242b47' : '#6c8ea8';
+        ctx.beginPath();
+        ctx.moveTo(0, h * 0.55);
+        ctx.lineTo(w * 0.18, h * 0.36);
+        ctx.lineTo(w * 0.25, h * 0.41);
+        ctx.lineTo(w * 0.32, h * 0.34); // Вторая вершина Эльбруса
+        ctx.lineTo(w * 0.52, h * 0.48);
+        ctx.lineTo(w * 0.78, h * 0.38);
+        ctx.lineTo(w, h * 0.52);
+        ctx.lineTo(w, h * 0.65);
+        ctx.lineTo(0, h * 0.65);
+        ctx.fill();
+
+        // Снежные шапки
+        ctx.fillStyle = theme === 'sosruko_night' ? '#69799e' : '#f8f9fa';
+        ctx.beginPath();
+        ctx.moveTo(w * 0.14, h * 0.40);
+        ctx.lineTo(w * 0.18, h * 0.36);
+        ctx.lineTo(w * 0.25, h * 0.41);
+        ctx.lineTo(w * 0.32, h * 0.34);
+        ctx.lineTo(w * 0.37, h * 0.39);
+        ctx.fill();
+
+        // Солнце на закате для Атажукинского сада
+        if (theme === 'sunset_alley') {
+          ctx.fillStyle = '#ffe169';
+          ctx.beginPath();
+          ctx.arc(w * 0.5, h * 0.46, Math.min(w, h) * 0.08, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // 2. ДЕТАЛИЗАЦИЯ КОНКРЕТНОЙ СЦЕНЫ
+        const cx = w * 0.5;
+        const horizonY = h * 0.52;
+
+        if (theme === 'sunset_alley') {
+          // ЛИПОВАЯ АЛЛЕЯ АТАЖУКИНСКОГО САДА (референс 10)
+          // Трава по краям
+          ctx.fillStyle = '#2d5a27';
+          ctx.fillRect(0, horizonY, w, h - horizonY);
+
+          // Перспективная аллея из брусчатки
+          ctx.fillStyle = '#c4a68a';
+          ctx.beginPath();
+          ctx.moveTo(cx - w * 0.06, horizonY);
+          ctx.lineTo(cx + w * 0.06, horizonY);
+          ctx.lineTo(cx + w * 0.38, h);
+          ctx.lineTo(cx - w * 0.38, h);
+          ctx.fill();
+
+          // Плитка на аллее
+          ctx.strokeStyle = 'rgba(82, 54, 36, 0.35)';
+          ctx.lineWidth = 2;
+          for (let y = horizonY + 12; y < h; y += 16) {
+            ctx.beginPath();
+            ctx.moveTo(0, y);
+            ctx.lineTo(w, y);
+            ctx.stroke();
+          }
+
+          // Ряды вековых деревьев слева и справа
+          for (let i = 0; i < 4; i++) {
+            const progress = i / 3;
+            const ty = horizonY + 25 + progress * (h * 0.38);
+            const scale = 1.2 + progress * 1.4;
+            this.drawTree(ctx, cx - w * (0.14 + progress * 0.24), ty, scale, i % 2 === 0 ? 'pine' : 'deciduous', Math.sin(time * 2 + i));
+            this.drawTree(ctx, cx + w * (0.14 + progress * 0.24), ty, scale, 'deciduous', Math.cos(time * 2 + i));
+          }
+
+          // Резная лавочка слева и бабушка на ней
+          const benchX = cx - w * 0.22;
+          const benchY = h * 0.72;
+          this.px(ctx, benchX - 36, benchY - 18, 72, 10, '#8c5327');
+          this.px(ctx, benchX - 38, benchY - 8, 76, 6, '#a66838');
+          this.px(ctx, benchX - 32, benchY - 2, 6, 14, '#2b2d42');
+          this.px(ctx, benchX + 26, benchY - 2, 6, 14, '#2b2d42');
+        } else if (theme === 'sosruko_night') {
+          // ТЕРРАСА РЕСТОРАНА СОСРУКО НОЧЬЮ (референс 8)
+          // Огни ночного Нальчика в долине справа
+          for (let i = 0; i < 65; i++) {
+            const lx = w * 0.55 + ((i * 73) % (w * 0.43));
+            const ly = horizonY + 6 + ((i * 31) % 45);
+            ctx.fillStyle = i % 3 === 0 ? '#ffd166' : '#90e0ef';
+            ctx.fillRect(lx, ly, 3, 2);
+          }
+
+          // Каменная площадка
+          ctx.fillStyle = '#3b4252';
+          ctx.fillRect(0, horizonY + 45, w, h);
+
+          // Могучая башня-голова Сосруко в центре
+          const bx = cx - 45;
+          const by = horizonY - 95;
+          this.px(ctx, bx, by, 90, 140, '#b58d63');
+          // Теплый свет снизу на лицо
+          this.px(ctx, bx + 10, by + 70, 70, 65, '#d9a773');
+          // Черты лица
+          this.px(ctx, bx + 15, by + 35, 22, 8, '#3b281c');
+          this.px(ctx, bx + 53, by + 35, 22, 8, '#3b281c');
+          this.px(ctx, bx + 39, by + 40, 12, 32, '#8c6239');
+          this.px(ctx, bx + 26, by + 82, 38, 6, '#4a3222');
+          // Синий купол
+          this.px(ctx, bx - 6, by - 12, 102, 12, '#d8e2dc');
+          this.px(ctx, bx + 6, by - 36, 78, 24, '#274c77');
+          this.px(ctx, bx + 20, by - 50, 50, 14, '#468faf');
+          // Вывеска «Сосруко»
+          this.px(ctx, bx - 10, by + 118, 110, 22, '#241711');
+          ctx.fillStyle = '#ffd166';
+          ctx.font = 'bold 14px "Pixelify Sans", sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText('СОСРУКО', bx + 45, by + 134);
+
+          // Мангал с дымком и жарящимися хычинами справа
+          const grillX = cx + w * 0.16;
+          const grillY = h * 0.72;
+          this.px(ctx, grillX - 35, grillY, 70, 32, '#5c3a21');
+          this.px(ctx, grillX - 30, grillY - 6, 60, 8, '#e63946');
+          // Дымок
+          for (let s = 0; s < 5; s++) {
+            const sy = grillY - 18 - s * 14 - ((time * 25 + s * 10) % 20);
+            const sx = grillX + Math.sin(time * 3 + s) * 8;
+            ctx.fillStyle = `rgba(230, 230, 235, ${0.45 - s * 0.08})`;
+            ctx.fillRect(sx - 6, sy, 12, 8);
+          }
+        } else if (theme === 'ferris_evening') {
+          // ПАРК АТТРАКЦИОНОВ
+          ctx.fillStyle = '#2b4c27';
+          ctx.fillRect(0, horizonY + 20, w, h);
+
+          // Огромное вращающееся колесо обозрения в центре
+          const wx = cx;
+          const wy = horizonY - 25;
+          const r = Math.min(w, h) * 0.25;
+          ctx.strokeStyle = '#d4a359';
+          ctx.lineWidth = 4;
+          ctx.beginPath();
+          ctx.arc(wx, wy, r, 0, Math.PI * 2);
+          ctx.stroke();
+
+          // Опоры колеса
+          ctx.strokeStyle = '#6b4423';
+          ctx.lineWidth = 6;
+          ctx.beginPath();
+          ctx.moveTo(wx, wy);
+          ctx.lineTo(wx - r * 0.65, horizonY + 65);
+          ctx.moveTo(wx, wy);
+          ctx.lineTo(wx + r * 0.65, horizonY + 65);
+          ctx.stroke();
+
+          const colors = ['#e63946', '#ffbe0b', '#06d6a0', '#3a86ff', '#fb5607', '#ff006e', '#8338ec', '#4cc9f0'];
+          for (let i = 0; i < 8; i++) {
+            const a = time * 0.5 + (i * Math.PI) / 4;
+            const kx = wx + Math.cos(a) * r;
+            const ky = wy + Math.sin(a) * r;
+            ctx.strokeStyle = 'rgba(255, 224, 130, 0.5)';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.moveTo(wx, wy);
+            ctx.lineTo(kx, ky);
+            ctx.stroke();
+            this.px(ctx, kx - 10, ky - 6, 20, 14, colors[i]);
+            this.px(ctx, kx - 7, ky - 3, 14, 5, '#fff3b0');
+          }
+        } else if (theme === 'kabardinskaya_day') {
+          // УЛИЦА КАБАРДИНСКАЯ
+          ctx.fillStyle = '#a89f91';
+          ctx.fillRect(0, horizonY + 25, w, h);
+
+          // Исторические кирпичные здания вдоль улицы
+          this.px(ctx, w * 0.06, horizonY - 85, w * 0.34, 120, '#9e3b2b');
+          this.px(ctx, w * 0.58, horizonY - 95, w * 0.36, 130, '#e6d7bd');
+
+          // Окна
+          for (let r = 0; r < 2; r++) {
+            for (let c = 0; c < 4; c++) {
+              this.px(ctx, w * 0.09 + c * (w * 0.075), horizonY - 68 + r * 42, 16, 24, '#f8f9fa');
+              this.px(ctx, w * 0.62 + c * (w * 0.075), horizonY - 75 + r * 45, 16, 26, '#3d405b');
+            }
+          }
+
+          // Гирлянда флажков
+          const fColors = ['#e63946', '#ffb703', '#2a9d8f', '#3a86ff'];
+          for (let i = 0; i < 14; i++) {
+            const fx = w * 0.25 + i * (w * 0.036);
+            const fy = horizonY - 55 + Math.sin((i / 13) * Math.PI) * 24;
+            this.px(ctx, fx, fy, 10, 12, fColors[i % fColors.length]);
+          }
+        } else if (theme === 'forest_steps') {
+          // ТРОПА 1000 СТУПЕНЕЙ
+          ctx.fillStyle = '#8c4a1c';
+          ctx.fillRect(0, horizonY + 10, w, h);
+
+          // Каменная лестница по центру
+          for (let i = 0; i < 18; i++) {
+            const p = i / 18;
+            const sy = horizonY + 12 + p * (h * 0.45);
+            const sw = 40 + p * 180;
+            this.px(ctx, cx - sw / 2, sy, sw, 10, i % 2 === 0 ? '#cbc4b8' : '#b5ada0');
+            this.px(ctx, cx - sw / 2, sy + 8, sw, 3, '#5c554b');
+          }
+
+          for (let i = 0; i < 5; i++) {
+            this.drawTree(ctx, w * 0.14 + i * 18, horizonY + 40 + i * 32, 1.8, 'pine', Math.sin(time + i));
+            this.drawTree(ctx, w * 0.86 - i * 18, horizonY + 40 + i * 32, 1.8, 'deciduous', Math.cos(time + i));
+          }
+        } else if (theme === 'theater_plaza') {
+          // ПЛОЩАДЬ СОГЛАСИЯ И ПАМЯТНИК «НАВЕКИ С РОССИЕЙ»
+          ctx.fillStyle = '#adb5bd';
+          ctx.fillRect(0, horizonY + 25, w, h);
+
+          // Здание Музыкального театра
+          this.px(ctx, cx - w * 0.32, horizonY - 55, w * 0.64, 85, '#e8dfd1');
+          this.px(ctx, cx - w * 0.34, horizonY - 68, w * 0.68, 14, '#595047');
+          ctx.fillStyle = '#c1121f';
+          ctx.font = 'bold 12px "Pixelify Sans", sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText('МУЗЫКАЛЬНЫЙ ТЕАТР', cx + w * 0.14, horizonY - 57);
+
+          // Памятник в центре
+          this.px(ctx, cx - 28, horizonY - 10, 56, 52, '#6c757d');
+          this.px(ctx, cx - 14, horizonY - 82, 28, 72, '#4f6354');
+          this.px(ctx, cx - 8, horizonY - 98, 16, 16, '#657a6a');
+          // Поднятая рука с факелом
+          this.px(ctx, cx - 22, horizonY - 115, 8, 36, '#4f6354');
+          this.px(ctx, cx - 25, horizonY - 124, 14, 10, '#ffb703');
+        }
+
+        // 3. ПИКСЕЛЬНЫЙ NPC НА СЦЕНЕ С ИНДИКАТОРОМ ВЗАИМОДЕЙСТВИЯ
+        const npcX = cx + (theme === 'sunset_alley' ? -w * 0.18 : w * 0.14);
+        const npcY = h * 0.72;
+        const bob = Math.sin(time * 3) * 2;
+
+        // Тень NPC
+        ctx.fillStyle = 'rgba(0,0,0,0.4)';
+        ctx.beginPath();
+        ctx.ellipse(npcX, npcY + 2, 16, 6, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Фигура NPC
+        this.px(ctx, npcX - 10, npcY - 34 + bob, 20, 34, '#3d5a80');
+        this.px(ctx, npcX - 8, npcY - 48 + bob, 16, 14, '#f2c29b');
+        this.px(ctx, npcX - 9, npcY - 52 + bob, 18, 6, '#e0fbfc');
+
+        // Облачко «!» над головой NPC
+        const bubbleY = npcY - 68 + Math.sin(time * 4) * 3;
+        this.px(ctx, npcX - 12, bubbleY - 12, 24, 18, '#fffbe8');
+        ctx.strokeStyle = '#241911';
+        ctx.lineWidth = 2;
+        ctx.strokeRect(npcX - 12, bubbleY - 12, 24, 18);
+        ctx.fillStyle = '#d62828';
+        ctx.font = 'bold 13px "Press Start 2P", monospace';
+        ctx.textAlign = 'center';
+        ctx.fillText('!', npcX + 1, bubbleY + 2);
+      }
+    };
+
+    /**
+     * ============================================================================
+     * 6. ИГРОВОЙ ДВИЖОК (КАРТА, КАМЕРА, ПАНОРАМИРОВАНИЕ, ЦИКЛ)
+     * ============================================================================
+     */
+    const Game = {
+      canvas: null,
+      ctx: null,
+      mode: 'MAP', // 'MAP' или 'LOCATION'
+      activeLocation: null,
+      dialogueStep: 0,
+      typingTimer: null,
+      portraitAnimId: null,
+      startTime: performance.now(),
+
+      // Размеры виртуального мира изометрической карты Нальчика
+      worldW: 1350,
+      worldH: 980,
+
+      // Камера (панорамирование и зум)
+      cam: {
+        x: 0,
+        y: 0,
+        zoom: 1,
+        isDragging: false,
+        dragStartX: 0,
+        dragStartY: 0,
+        movedDistance: 0
+      },
+
+      hoveredLocId: null,
+
+      // Декорации карты (генерируются один раз)
+      mapProps: {
+        clouds: [],
+        birds: [],
+        trees: [],
+        lamps: [],
+        walkers: [],
+        flowers: []
+      },
+
+      init() {
+        this.canvas = document.getElementById('gameCanvas');
+        this.ctx = this.canvas.getContext('2d');
+        this.generateMapDecorations();
+        this.handleResize();
+        this.centerCamera();
+        this.bindEvents();
+
+        window.addEventListener('resize', () => this.handleResize());
+        requestAnimationFrame((t) => this.loop(t));
+      },
+
+      generateMapDecorations() {
+        // Облака с мягкими тенями
+        for (let i = 0; i < 8; i++) {
+          this.mapProps.clouds.push({
+            x: Math.random() * this.worldW,
+            y: 90 + Math.random() * (this.worldH - 180),
+            speed: 8 + Math.random() * 10,
+            scale: 0.8 + Math.random() * 0.7
+          });
+        }
+
+        // Стаи птиц
+        for (let i = 0; i < 6; i++) {
+          this.mapProps.birds.push({
+            x: Math.random() * this.worldW,
+            y: 120 + Math.random() * 450,
+            speed: 22 + Math.random() * 15,
+            phase: Math.random() * Math.PI * 2
+          });
+        }
+
+        // Густые деревья и сосны по всему городу и парку (избегая центров миниатюр)
+        const seedPoints = [
+          [0.12, 0.22, 'pine'], [0.16, 0.38, 'deciduous'], [0.14, 0.56, 'deciduous'],
+          [0.19, 0.72, 'pine'], [0.27, 0.63, 'deciduous'], [0.28, 0.38, 'deciduous'],
+          [0.42, 0.34, 'pine'], [0.46, 0.42, 'deciduous'], [0.43, 0.58, 'deciduous'],
+          [0.52, 0.32, 'pine'], [0.61, 0.41, 'deciduous'], [0.65, 0.51, 'pine'],
+          [0.85, 0.22, 'pine'], [0.90, 0.36, 'pine'], [0.89, 0.68, 'deciduous'],
+          [0.73, 0.76, 'deciduous'], [0.64, 0.84, 'pine'], [0.31, 0.84, 'deciduous'],
+          [0.39, 0.23, 'deciduous'], [0.58, 0.21, 'pine'], [0.11, 0.44, 'pine'],
+          [0.49, 0.53, 'deciduous'], [0.70, 0.41, 'pine'], [0.86, 0.45, 'pine']
+        ];
+        seedPoints.forEach(([rx, ry, type]) => {
+          this.mapProps.trees.push({
+            x: rx * this.worldW,
+            y: ry * this.worldH,
+            type,
+            scale: 0.9 + (rx * 13 % 0.35)
+          });
+        });
+
+        // Фонари вдоль аллей
+        const lampCoords = [
+          [0.30, 0.53], [0.38, 0.53], [0.45, 0.60], [0.51, 0.68],
+          [0.41, 0.75], [0.50, 0.76], [0.26, 0.35], [0.64, 0.33]
+        ];
+        lampCoords.forEach(([rx, ry]) => {
+          this.mapProps.lamps.push({ x: rx * this.worldW, y: ry * this.worldH });
+        });
+
+        // Прогуливающиеся жители города
+        const shirtColors = ['#e63946', '#457b9d', '#ffb703', '#2a9d8f', '#f4a261', '#8338ec'];
+        for (let i = 0; i < 14; i++) {
+          this.mapProps.walkers.push({
+            baseX: (0.24 + (i * 0.043) % 0.55) * this.worldW,
+            baseY: (0.32 + (i * 0.067) % 0.52) * this.worldH,
+            range: 25 + (i % 3) * 15,
+            speed: 0.8 + (i % 4) * 0.25,
+            phase: i * 1.3,
+            shirt: shirtColors[i % shirtColors.length],
+            pants: i % 2 === 0 ? '#1d3557' : '#3d405b'
+          });
+        }
+      },
+
+      handleResize() {
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        this.canvas.width = window.innerWidth * dpr;
+        this.canvas.height = window.innerHeight * dpr;
+        this.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        this.ctx.imageSmoothingEnabled = false;
+        this.clampCamera();
+      },
+
+      centerCamera() {
+        const vw = window.innerWidth;
+        const vh = window.innerHeight;
+        // На мобильных подбираем комфортный зум, чтобы карта выглядела сочно
+        this.cam.zoom = vw < 640 ? 0.82 : 1.0;
+        this.cam.x = (vw - this.worldW * this.cam.zoom) / 2;
+        this.cam.y = (vh - this.worldH * this.cam.zoom) / 2;
+        this.clampCamera();
+      },
+
+      clampCamera() {
+        const vw = window.innerWidth;
+        const vh = window.innerHeight;
+        const scaledW = this.worldW * this.cam.zoom;
+        const scaledH = this.worldH * this.cam.zoom;
+
+        if (scaledW <= vw) {
+          this.cam.x = (vw - scaledW) / 2;
+        } else {
+          const minX = vw - scaledW - 30;
+          const maxX = 30;
+          this.cam.x = Math.max(minX, Math.min(maxX, this.cam.x));
+        }
+
+        if (scaledH <= vh) {
+          this.cam.y = (vh - scaledH) / 2;
+        } else {
+          const minY = vh - scaledH - 30;
+          const maxY = 30;
+          this.cam.y = Math.max(minY, Math.min(maxY, this.cam.y));
+        }
+      },
+
+      screenToWorld(sx, sy) {
+        return {
+          x: (sx - this.cam.x) / this.cam.zoom,
+          y: (sy - this.cam.y) / this.cam.zoom
+        };
+      },
+
+      findLocationAt(wx, wy) {
+        for (let i = LOCATIONS.length - 1; i >= 0; i--) {
+          const loc = LOCATIONS[i];
+          const lx = loc.mapX * this.worldW;
+          const ly = loc.mapY * this.worldH;
+          const dx = wx - lx;
+          const dy = wy - ly;
+          if (Math.abs(dx) < 58 && Math.abs(dy) < 46) {
+            return loc;
+          }
+        }
+        return null;
+      },
+
+      bindEvents() {
+        const onPointerDown = (clientX, clientY) => {
+          if (this.mode !== 'MAP') return;
+          this.cam.isDragging = true;
+          this.cam.dragStartX = clientX - this.cam.x;
+          this.cam.dragStartY = clientY - this.cam.y;
+          this.cam.movedDistance = 0;
+        };
+
+        const onPointerMove = (clientX, clientY) => {
+          if (this.mode !== 'MAP') return;
+          if (this.cam.isDragging) {
+            const newX = clientX - this.cam.dragStartX;
+            const newY = clientY - this.cam.dragStartY;
+            this.cam.movedDistance += Math.hypot(newX - this.cam.x, newY - this.cam.y);
+            this.cam.x = newX;
+            this.cam.y = newY;
+            this.clampCamera();
+          } else {
+            const wPos = this.screenToWorld(clientX, clientY);
+            const loc = this.findLocationAt(wPos.x, wPos.y);
+            this.hoveredLocId = loc ? loc.id : null;
+            this.canvas.style.cursor = loc ? 'pointer' : 'grab';
+          }
+        };
+
+        const onPointerUp = (clientX, clientY) => {
+          if (this.mode === 'MAP' && this.cam.isDragging) {
+            this.cam.isDragging = false;
+            // Если это был клик/тап без перетаскивания
+            if (this.cam.movedDistance < 10) {
+              const wPos = this.screenToWorld(clientX, clientY);
+              const loc = this.findLocationAt(wPos.x, wPos.y);
+              if (loc) {
+                this.enterLocation(loc);
+              }
+            }
+          } else if (this.mode === 'LOCATION') {
+            // В локации клик по NPC открывает диалог
+            const modalOpen = !document.getElementById('dialogueModal').classList.contains('hidden') ||
+                              !document.getElementById('artifactModal').classList.contains('hidden') ||
+                              !document.getElementById('ratingModal').classList.contains('hidden');
+            if (!modalOpen) {
+              this.startDialogue();
+            }
+          }
+        };
+
+        // Mouse events
+        this.canvas.addEventListener('mousedown', (e) => onPointerDown(e.clientX, e.clientY));
+        window.addEventListener('mousemove', (e) => onPointerMove(e.clientX, e.clientY));
+        window.addEventListener('mouseup', (e) => onPointerUp(e.clientX, e.clientY));
+
+        // Wheel zoom
+        this.canvas.addEventListener('wheel', (e) => {
+          if (this.mode !== 'MAP') return;
+          e.preventDefault();
+          const zoomFactor = e.deltaY < 0 ? 1.08 : 0.92;
+          const prevZoom = this.cam.zoom;
+          this.cam.zoom = Math.max(0.6, Math.min(1.55, this.cam.zoom * zoomFactor));
+          const ratio = this.cam.zoom / prevZoom;
+          this.cam.x = e.clientX - (e.clientX - this.cam.x) * ratio;
+          this.cam.y = e.clientY - (e.clientY - this.cam.y) * ratio;
+          this.clampCamera();
+        }, { passive: false });
+
+        // Touch events
+        let lastTouchX = 0;
+        let lastTouchY = 0;
+        this.canvas.addEventListener('touchstart', (e) => {
+          if (e.touches.length === 1) {
+            lastTouchX = e.touches[0].clientX;
+            lastTouchY = e.touches[0].clientY;
+            onPointerDown(lastTouchX, lastTouchY);
+          }
+        }, { passive: true });
+
+        this.canvas.addEventListener('touchmove', (e) => {
+          if (e.touches.length === 1) {
+            lastTouchX = e.touches[0].clientX;
+            lastTouchY = e.touches[0].clientY;
+            onPointerMove(lastTouchX, lastTouchY);
+          }
+        }, { passive: true });
+
+        this.canvas.addEventListener('touchend', () => {
+          onPointerUp(lastTouchX, lastTouchY);
+        });
+      },
+
+      /**
+       * ПЕРЕХОД В ВЫБРАННУЮ ДОСТОПРИМЕЧАТЕЛЬНОСТЬ
+       */
+      enterLocation(loc) {
+        AudioFX.playEnterLocation();
+        this.activeLocation = loc;
+        this.mode = 'LOCATION';
+        this.dialogueStep = 0;
+
+        document.getElementById('btnBackToMapTop').classList.remove('hidden');
+        document.getElementById('btnCenterMap').classList.add('hidden');
+        document.getElementById('mapBottomHint').classList.add('hidden');
+        document.getElementById('sceneActionBar').classList.remove('hidden');
+        document.getElementById('btnTalkNpc').innerHTML = `<span>💬 Поговорить: ${loc.npc.name}</span>`;
+
+        // Автоматически запускаем диалог при первом входе, чтобы погрузить игрока в историю
+        setTimeout(() => {
+          if (this.mode === 'LOCATION' && this.activeLocation && this.activeLocation.id === loc.id) {
+            this.startDialogue();
+          }
+        }, 420);
+      },
+
+      returnToMap() {
+        AudioFX.playClick();
+        this.mode = 'MAP';
+        this.activeLocation = null;
+        clearInterval(this.typingTimer);
+
+        document.getElementById('btnBackToMapTop').classList.add('hidden');
+        document.getElementById('btnCenterMap').classList.remove('hidden');
+        document.getElementById('mapBottomHint').classList.remove('hidden');
+        document.getElementById('sceneActionBar').classList.add('hidden');
+        document.getElementById('dialogueModal').classList.add('hidden');
+        document.getElementById('artifactModal').classList.add('hidden');
+        document.getElementById('ratingModal').classList.add('hidden');
+      },
+
+      /**
+       * УПРАВЛЕНИЕ ВИЗУАЛЬНОЙ НОВЕЛЛОЙ И ДИАЛОГОМ С NPC
+       */
+      startDialogue() {
+        if (!this.activeLocation) return;
+        AudioFX.playClick();
+        this.dialogueStep = 0;
+
+        if (!State.data.talkedIds.includes(this.activeLocation.id)) {
+          State.data.talkedIds.push(this.activeLocation.id);
+          State.save();
+        }
+
+        document.getElementById('sceneActionBar').classList.add('hidden');
+        document.getElementById('dialogueModal').classList.remove('hidden');
+        this.renderDialogueStep();
+      },
+
+      renderDialogueStep() {
+        const loc = this.activeLocation;
+        const steps = loc.npc.dialogues;
+        const current = steps[this.dialogueStep];
+
+        document.getElementById('npcNameTag').textContent = loc.npc.name;
+        document.getElementById('npcRoleTag').textContent = loc.npc.role;
+        document.getElementById('dialogueStepIndicator').textContent = `${this.dialogueStep + 1} / ${steps.length}`;
+
+        const isLast = this.dialogueStep >= steps.length - 1;
+        document.getElementById('btnDialogueNext').classList.toggle('hidden', isLast);
+        document.getElementById('dialogueChoices').classList.toggle('hidden', !isLast);
+
+        // Эффект печатной машинки
+        const textEl = document.getElementById('dialogueText');
+        textEl.textContent = '';
+        clearInterval(this.typingTimer);
+
+        let charIdx = 0;
+        const fullText = current.text;
+        this.typingTimer = setInterval(() => {
+          if (charIdx < fullText.length) {
+            textEl.textContent += fullText[charIdx];
+            if (charIdx % 3 === 0) AudioFX.playBlip(loc.npc.voicePitch);
+            charIdx++;
+          } else {
+            clearInterval(this.typingTimer);
+          }
+        }, 22);
+      },
+
+      nextDialogueStep() {
+        if (!this.activeLocation) return;
+        const steps = this.activeLocation.npc.dialogues;
+        if (this.dialogueStep < steps.length - 1) {
+          AudioFX.playClick();
+          this.dialogueStep++;
+          this.renderDialogueStep();
+        }
+      },
+
+      chooseNextTime() {
+        AudioFX.playClick();
+        document.getElementById('dialogueModal').classList.add('hidden');
+        document.getElementById('sceneActionBar').classList.remove('hidden');
+      },
+
+      chooseGoThere() {
+        AudioFX.playClick();
+        document.getElementById('dialogueModal').classList.add('hidden');
+        UI.openArtifactForCurrent();
+      },
+
+      trackMapLinkClick() {
+        AudioFX.playClick();
+      },
+
+      /**
+       * ОТРИСОВКА ЖИВОЙ ИЗОМЕТРИЧЕСКОЙ КАРТЫ НАЛЬЧИКА
+       */
+      drawWorldMap(ctx, time) {
+        const w = this.worldW;
+        const h = this.worldH;
+
+        // 1. Фон долины и величественные горы Кавказа на севере/юго-западе
+        ctx.fillStyle = '#386b35';
+        ctx.fillRect(0, 0, w, h);
+
+        // Текстура сочной зеленой травы и лужаек
+        ctx.fillStyle = '#447d3e';
+        for (let gx = 40; gx < w; gx += 90) {
+          for (let gy = 140; gy < h; gy += 80) {
+            ctx.fillRect(gx + ((gy % 3) * 12), gy, 42, 24);
+          }
+        }
+
+        // Горная гряда и двуглавый Эльбрус в верхней части карты
+        ctx.fillStyle = '#2d4a53';
+        ctx.beginPath();
+        ctx.moveTo(0, 145);
+        ctx.lineTo(130, 52);
+        ctx.lineTo(190, 88);
+        ctx.lineTo(255, 42); // Эльбрус
+        ctx.lineTo(390, 120);
+        ctx.lineTo(580, 65);
+        ctx.lineTo(790, 115);
+        ctx.lineTo(990, 48);
+        ctx.lineTo(1180, 95);
+        ctx.lineTo(w, 60);
+        ctx.lineTo(w, 165);
+        ctx.lineTo(0, 165);
+        ctx.fill();
+
+        // Снежные вершины
+        ctx.fillStyle = '#f1faee';
+        ctx.beginPath();
+        ctx.moveTo(105, 72);
+        ctx.lineTo(130, 52);
+        ctx.lineTo(160, 70);
+        ctx.fill();
+        ctx.beginPath();
+        ctx.moveTo(220, 68);
+        ctx.lineTo(255, 42);
+        ctx.lineTo(295, 68);
+        ctx.fill();
+        ctx.beginPath();
+        ctx.moveTo(955, 72);
+        ctx.lineTo(990, 48);
+        ctx.lineTo(1030, 74);
+        ctx.fill();
+
+        // 2. КУРОРТНОЕ ОЗЕРО И РЕКА НАЛЬЧИК С АНИМИРОВАННЫМИ БЛИКАМИ
+        // Курортное озеро
+        ctx.fillStyle = '#2b7a9e';
+        ctx.beginPath();
+        ctx.ellipse(w * 0.65, h * 0.43, 95, 48, -0.15, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = '#c2b280';
+        ctx.lineWidth = 5;
+        ctx.stroke();
+
+        // Река Нальчик, извивающаяся вдоль восточного края
+        ctx.strokeStyle = '#338cb5';
+        ctx.lineWidth = 24;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(w * 0.92, 150);
+        ctx.bezierCurveTo(w * 0.86, 360, w * 0.94, 620, w * 0.85, h);
+        ctx.stroke();
+
+        // Блики на воде
+        ctx.fillStyle = 'rgba(224, 251, 252, 0.65)';
+        for (let i = 0; i < 14; i++) {
+          const rx = w * 0.60 + ((i * 29 + time * 12) % 125);
+          const ry = h * 0.40 + ((i * 17) % 52);
+          ctx.fillRect(rx, ry, 10, 2);
+        }
+
+        // 3. ДОРОЖКИ, ПРОСПЕКТЫ И ПАРКОВЫЕ АЛЛЕИ
+        ctx.strokeStyle = '#d6cbb8';
+        ctx.lineWidth = 18;
+        ctx.lineJoin = 'round';
+        ctx.beginPath();
+        // Главная ось от Площади Согласия через Атажукинский сад к Парку аттракционов
+        ctx.moveTo(w * 0.45, h * 0.81);
+        ctx.lineTo(w * 0.34, h * 0.48);
+        ctx.lineTo(w * 0.23, h * 0.28);
+        // Ответвление на улицу Кабардинскую
+        ctx.moveTo(w * 0.45, h * 0.81);
+        ctx.lineTo(w * 0.56, h * 0.65);
+        ctx.lineTo(w * 0.65, h * 0.48);
+        // Тропа к 1000 ступеней
+        ctx.lineTo(w * 0.81, h * 0.55);
+        ctx.stroke();
+
+        // Пунктир канатной дороги от озера к вершине Сосруко
+        ctx.save();
+        ctx.setLineDash([6, 6]);
+        ctx.strokeStyle = '#2b2d42';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(w * 0.63, h * 0.41);
+        ctx.lineTo(w * 0.72, h * 0.25);
+        ctx.stroke();
+        // Движущаяся кабинка канатки
+        const cableT = (Math.sin(time * 0.45) + 1) / 2;
+        const cabX = w * 0.63 + (w * 0.72 - w * 0.63) * cableT;
+        const cabY = h * 0.41 + (h * 0.25 - h * 0.41) * cableT;
+        PixelArt.px(ctx, cabX - 4, cabY - 2, 8, 6, '#e63946');
+        ctx.restore();
+
+        // 4. КОЛЫШУЩАЯСЯ ОТ ВЕТРА ТРАВА И КУСТИКИ
+        const wind = Math.sin(time * 2.2);
+        ctx.fillStyle = '#5cb34d';
+        for (let i = 0; i < 45; i++) {
+          const tx = (i * 173) % (w - 60) + 30;
+          const ty = 180 + ((i * 241) % (h - 220));
+          ctx.fillRect(tx + wind * 2, ty, 4, 5);
+          ctx.fillRect(tx + 5 + wind * 2, ty + 2, 3, 4);
+        }
+
+        // 5. ДЕРЕВЬЯ, ФОНАРИ И ГУЛЯЮЩИЕ ЖИТЕЛИ
+        this.mapProps.trees.forEach((t, idx) => {
+          PixelArt.drawTree(ctx, t.x, t.y, t.scale, t.type, Math.sin(time * 2 + idx) * 0.8);
+        });
+
+        this.mapProps.lamps.forEach(l => {
+          PixelArt.drawLamp(ctx, l.x, l.y, false);
+        });
+
+        this.mapProps.walkers.forEach(wk => {
+          const wx = wk.baseX + Math.sin(time * wk.speed + wk.phase) * wk.range;
+          const wy = wk.baseY + Math.cos(time * wk.speed * 0.6 + wk.phase) * (wk.range * 0.35);
+          PixelArt.drawWalker(ctx, wx, wy, wk.shirt, wk.pants, time * 7 + wk.phase);
+        });
+
+        // 6. ИНТЕРАКТИВНЫЕ ИЗОМЕТРИЧЕСКИЕ МИНИАТЮРЫ ДОСТОПРИМЕЧАТЕЛЬНОСТЕЙ
+        LOCATIONS.forEach(loc => {
+          const lx = loc.mapX * w;
+          const ly = loc.mapY * h;
+          const isHovered = this.hoveredLocId === loc.id;
+          const review = State.data.reviews[loc.id];
+
+          PixelArt.drawLandmarkMiniature(ctx, loc.id, lx, ly, time, isHovered);
+
+          // Табличка с названием локации и статусом «Я тут был»
+          const labelY = ly + 31;
+          ctx.font = 'bold 12px "Pixelify Sans", sans-serif';
+          const textW = ctx.measureText(loc.shortName).width;
+          const boxW = Math.max(textW + 18, review ? 94 : 74);
+          const boxH = review ? 34 : 20;
+
+          // Подложка таблички
+          ctx.fillStyle = isHovered ? '#3d2817' : 'rgba(28, 20, 15, 0.9)';
+          ctx.fillRect(lx - boxW / 2, labelY - 12, boxW, boxH);
+          ctx.strokeStyle = review ? '#52b788' : (isHovered ? '#ffd166' : '#c9984c');
+          ctx.lineWidth = 2;
+          ctx.strokeRect(lx - boxW / 2, labelY - 12, boxW, boxH);
+
+          // Название
+          ctx.fillStyle = '#fffbe8';
+          ctx.textAlign = 'center';
+          ctx.fillText(loc.shortName, lx, labelY + 1);
+
+          // Бейдж «Я тут был ✓» и звездочки внизу, если место оценено!
+          if (review) {
+            // Зеленый бейдж сверху миниатюры
+            ctx.fillStyle = '#2d6a4f';
+            ctx.fillRect(lx - 42, ly - 52, 84, 15);
+            ctx.strokeStyle = '#95d5b2';
+            ctx.lineWidth = 1.5;
+            ctx.strokeRect(lx - 42, ly - 52, 84, 15);
+            ctx.fillStyle = '#ffffff';
+            ctx.font = 'bold 10px "Pixelify Sans", sans-serif';
+            ctx.fillText('Я тут был ✓', lx, ly - 41);
+
+            // Звездочки внизу таблички
+            const starsStr = '★'.repeat(review.stars) + '☆'.repeat(5 - review.stars);
+            ctx.fillStyle = '#ffbe0b';
+            ctx.font = 'bold 11px sans-serif';
+            ctx.fillText(starsStr, lx, labelY + 16);
+          }
+        });
+
+        // 7. ПЛЫВУЩИЕ ОБЛАКА С ТЕНЯМИ НА ЗЕМЛЕ И ПРОЛЕТАЮЩИЕ ПТИЦЫ
+        this.mapProps.clouds.forEach(cl => {
+          cl.x += cl.speed * 0.016;
+          if (cl.x > w + 120) cl.x = -120;
+
+          // Тень на земле
+          ctx.fillStyle = 'rgba(15, 32, 18, 0.16)';
+          ctx.beginPath();
+          ctx.ellipse(cl.x + 15, cl.y + 48, 46 * cl.scale, 18 * cl.scale, 0, 0, Math.PI * 2);
+          ctx.fill();
+
+          // Пиксельное пушистое облако
+          const s = cl.scale;
+          PixelArt.px(ctx, cl.x - 32 * s, cl.y, 64 * s, 16 * s, 'rgba(255,255,255,0.88)');
+          PixelArt.px(ctx, cl.x - 20 * s, cl.y - 10 * s, 40 * s, 12 * s, 'rgba(255,255,255,0.92)');
+          PixelArt.px(ctx, cl.x - 10 * s, cl.y - 16 * s, 22 * s, 8 * s, '#ffffff');
+        });
+
+        this.mapProps.birds.forEach(b => {
+          b.x += b.speed * 0.016;
+          if (b.x > w + 50) b.x = -50;
+          const flap = Math.sin(time * 9 + b.phase) * 3;
+          ctx.strokeStyle = '#1d2d44';
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.moveTo(b.x - 5, b.y + flap);
+          ctx.lineTo(b.x, b.y);
+          ctx.lineTo(b.x + 5, b.y + flap);
+          ctx.stroke();
+        });
+      },
+
+      /**
+       * ГЛАВНЫЙ ЦИКЛ АНИМАЦИИ
+       */
+      loop(now) {
+        const time = (now - this.startTime) / 1000;
+        const vw = window.innerWidth;
+        const vh = window.innerHeight;
+
+        this.ctx.clearRect(0, 0, vw, vh);
+
+        if (this.mode === 'MAP') {
+          this.ctx.save();
+          this.ctx.translate(this.cam.x, this.cam.y);
+          this.ctx.scale(this.cam.zoom, this.cam.zoom);
+          this.drawWorldMap(this.ctx, time);
+          this.ctx.restore();
+        } else if (this.mode === 'LOCATION' && this.activeLocation) {
+          PixelArt.drawLocationScene(this.ctx, vw, vh, this.activeLocation, time);
+
+          // Если открыт диалог, анимируем пиксельный портрет NPC
+          if (!document.getElementById('dialogueModal').classList.contains('hidden')) {
+            const pCanvas = document.getElementById('npcPortraitCanvas');
+            const currentStep = this.activeLocation.npc.dialogues[this.dialogueStep] || { emotion: 'happy' };
+            PixelArt.drawNpcPortrait(pCanvas, this.activeLocation.npc.avatarType, currentStep.emotion, time);
+          }
+        }
+
+        requestAnimationFrame((t) => this.loop(t));
+      }
+    };
+
+    /**
+     * ============================================================================
+     * 7. УПРАВЛЕНИЕ ИНТЕРФЕЙСОМ: ПУТЕВОДИТЕЛИ, ОЦЕНКИ, ДНЕВНИК И ДОСТИЖЕНИЯ
+     * ============================================================================
+     */
+    const UI = {
+      selectedStars: 5,
+
+      updateHud() {
+        const visitedCount = Object.keys(State.data.reviews).length;
+        const rank = State.getRankTitle();
+        document.getElementById('playerRankText').textContent = rank;
+        document.getElementById('visitedCountText').textContent = `${visitedCount} / ${LOCATIONS.length}`;
+        document.getElementById('achCountBadge').textContent = `${State.data.unlockedAch.length}/${ACHIEVEMENTS.length}`;
+        document.getElementById('achRankSummary').textContent = `Текущий ранг: ${rank}`;
+        document.getElementById('journalBadge').classList.toggle('hidden', !State.data.unreadJournal);
+      },
+
+      openArtifactForCurrent() {
+        const loc = Game.activeLocation;
+        if (!loc) return;
+        AudioFX.playClick();
+
+        const card = document.getElementById('artifactCard');
+        card.className = `${loc.artifactStyle} w-full max-w-lg max-h-[90vh] flex flex-col rounded-md overflow-hidden shadow-2xl`;
+
+        document.getElementById('artifactSubtitle').textContent = loc.artifactSubtitle;
+        document.getElementById('artifactTitle').textContent = loc.name;
+        document.getElementById('artifactDesc').textContent = loc.guide.desc;
+        document.getElementById('artifactRoute').textContent = loc.guide.route;
+        document.getElementById('artifactHours').textContent = loc.guide.hours;
+        document.getElementById('artifactPrice').textContent = loc.guide.price;
+        document.getElementById('artifactSecret').textContent = loc.guide.secret;
+        document.getElementById('artifactYandexLink').href = loc.guide.yandexUrl;
+
+        document.getElementById('artifactModal').classList.remove('hidden');
+      },
+
+      closeArtifactAndReturnMap() {
+        document.getElementById('artifactModal').classList.add('hidden');
+        Game.returnToMap();
+      },
+
+      openRatingModal() {
+        const loc = Game.activeLocation;
+        if (!loc) return;
+        AudioFX.playClick();
+
+        document.getElementById('artifactModal').classList.add('hidden');
+        document.getElementById('ratingPlaceName').textContent = loc.name;
+
+        const existing = State.data.reviews[loc.id];
+        this.setRatingStars(existing ? existing.stars : 5);
+        document.getElementById('journalNoteInput').value = existing ? existing.note : '';
+
+        document.getElementById('ratingModal').classList.remove('hidden');
+      },
+
+      closeRatingModal() {
+        AudioFX.playClick();
+        document.getElementById('ratingModal').classList.add('hidden');
+        document.getElementById('artifactModal').classList.remove('hidden');
+      },
+
+      setRatingStars(count) {
+        this.selectedStars = count;
+        AudioFX.playTone(400 + count * 75, 'triangle', 0.07, 0.05);
+        document.querySelectorAll('.star-btn').forEach(btn => {
+          const val = Number(btn.getAttribute('data-star'));
+          btn.style.color = val <= count ? '#f59e0b' : '#cbd5e1';
+          btn.style.textShadow = val <= count ? '0 2px 0 #78350f' : 'none';
+        });
+      },
+
+      saveRatingAndNote() {
+        const loc = Game.activeLocation;
+        if (!loc) return;
+        const noteText = document.getElementById('journalNoteInput').value.trim();
+        const today = new Date().toLocaleDateString('ru-RU', { day: 'numeric', month: 'long' });
+
+        State.data.reviews[loc.id] = {
+          stars: this.selectedStars,
+          note: noteText,
+          date: today
+        };
+        State.data.unreadJournal = true;
+        State.save();
+
+        AudioFX.playSuccess();
+        document.getElementById('ratingModal').classList.add('hidden');
+        Game.returnToMap();
+      },
+
+      openJournal() {
+        AudioFX.playClick();
+        State.data.unreadJournal = false;
+        this.updateHud();
+
+        const container = document.getElementById('journalEntriesContainer');
+        container.innerHTML = '';
+
+        const reviewedIds = Object.keys(State.data.reviews);
+        if (reviewedIds.length === 0) {
+          container.innerHTML = `
+            <div class="rpg-paper p-6 text-center space-y-2">
+              <div class="text-3xl">🗺️</div>
+              <div class="font-bold text-base text-amber-950">Твой дневник пока пуст</div>
+              <p class="text-xs sm:text-sm text-stone-700">Нажимай на достопримечательности на карте Нальчика, общайся с местными жителями и сохраняй свои впечатления!</p>
+            </div>
+          `;
+        } else {
+          LOCATIONS.forEach(loc => {
+            const rev = State.data.reviews[loc.id];
+            if (!rev) return;
+            const stars = '★'.repeat(rev.stars) + '☆'.repeat(5 - rev.stars);
+            const card = document.createElement('div');
+            card.className = 'rpg-paper p-3.5 space-y-2';
+            card.innerHTML = `
+              <div class="flex items-start justify-between gap-2 border-b border-amber-900/20 pb-1.5">
+                <div>
+                  <div class="font-extrabold text-sm sm:text-base text-amber-950">${loc.name}</div>
+                  <div class="text-amber-600 font-bold text-sm tracking-wider">${stars} <span class="text-[11px] text-stone-500 font-normal ml-1">• ${rev.date}</span></div>
+                </div>
+                <button onclick="UI.jumpToLocationFromJournal('${loc.id}')" class="rpg-btn-wood px-2.5 py-1 text-xs">
+                  Перейти →
+                </button>
+              </div>
+              <div class="text-xs sm:text-sm text-stone-800 bg-white/70 p-2 rounded border border-dashed border-amber-800/30">
+                ${rev.note ? `«${rev.note}»` : '<span class="italic text-stone-500">Без текстовой заметки (только оценка)</span>'}
+              </div>
+              <div class="text-[11px] text-amber-900/85">
+                💡 <b>Совет от ${loc.npc.name}:</b> ${loc.guide.secret}
+              </div>
+            `;
+            container.appendChild(card);
+          });
+        }
+
+        document.getElementById('journalModal').classList.remove('hidden');
+      },
+
+      jumpToLocationFromJournal(locId) {
+        const loc = LOCATIONS.find(l => l.id === locId);
+        if (loc) {
+          this.closeJournal();
+          Game.enterLocation(loc);
+        }
+      },
+
+      closeJournal() {
+        AudioFX.playClick();
+        document.getElementById('journalModal').classList.add('hidden');
+      },
+
+      openAchievements() {
+        AudioFX.playClick();
+        const container = document.getElementById('achievementsListContainer');
+        container.innerHTML = '';
+
+        ACHIEVEMENTS.forEach(ach => {
+          const unlocked = State.data.unlockedAch.includes(ach.id);
+          const item = document.createElement('div');
+          item.className = `p-3 rounded border-2 flex items-center gap-3 ${
+            unlocked
+              ? 'bg-amber-950/60 border-amber-400 text-amber-50'
+              : 'bg-stone-900/60 border-stone-700 text-stone-400 opacity-75'
+          }`;
+          item.innerHTML = `
+            <div class="w-11 h-11 rounded flex items-center justify-center text-2xl shrink-0 border ${
+              unlocked ? 'bg-amber-500/20 border-amber-300' : 'bg-stone-800 border-stone-600 grayscale'
+            }">
+              ${ach.icon}
+            </div>
+            <div class="flex-1">
+              <div class="flex items-center justify-between gap-2">
+                <span class="font-extrabold text-xs sm:text-sm ${unlocked ? 'text-amber-300' : 'text-stone-300'}">${ach.title}</span>
+                <span class="text-[10px] font-bold px-2 py-0.5 rounded ${unlocked ? 'bg-emerald-700 text-white' : 'bg-stone-800 text-stone-400'}">
+                  ${unlocked ? 'ПОЛУЧЕНО ✓' : 'ЗАКРЫТО'}
+                </span>
+              </div>
+              <p class="text-xs mt-0.5 leading-snug">${ach.desc}</p>
+            </div>
+          `;
+          container.appendChild(item);
+        });
+
+        document.getElementById('achievementsModal').classList.remove('hidden');
+      },
+
+      closeAchievements() {
+        AudioFX.playClick();
+        document.getElementById('achievementsModal').classList.add('hidden');
+      },
+
+      showAchievementToast(ach) {
+        const toast = document.getElementById('achievementToast');
+        document.getElementById('toastTitle').textContent = `${ach.icon} ${ach.title}`;
+        document.getElementById('toastDesc').textContent = ach.desc;
+        toast.classList.remove('hidden');
+        toast.classList.remove('toast-anim');
+        void toast.offsetWidth; // перезапуск CSS-анимации
+        toast.classList.add('toast-anim');
+      }
+    };
+
+    /**
+     * ============================================================================
+     * 8. ЗАПУСК ПРИЛОЖЕНИЯ ПОСЛЕ ЗАГРУЗКИ ОКНА
+     * ============================================================================
+     */
+    window.onload = function () {
+      State.load();
+      UI.updateHud();
+      Game.init();
+    };
+  </script>
+</body>
+</html>
